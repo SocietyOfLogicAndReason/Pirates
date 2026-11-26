@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLAR - (Code)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;font-family:Consolas,Menlo,monospace}
+.h{display:none!important}
+#prev{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+#open{position:fixed;right:18px;bottom:18px;z-index:5;background:#0b1f3a;color:#fff;border:2px solid #4fc3f7;border-radius:10px;padding:18px 28px;font:bold 20px Consolas,Menlo,monospace;cursor:pointer;box-shadow:0 0 18px #4fc3f788}
+#open:hover{background:#12315c}
+#code{position:fixed;inset:0;background:#000;color:#d4d4d4;display:none;flex-direction:column}
+#top{display:flex;align-items:flex-end;gap:6px;padding:10px 10px 0;background:#0b0b0b;border-bottom:1px solid #333;position:relative}
+.tb{background:#161616;color:#999;border:1px solid #2a2a2a;border-bottom:0;border-radius:6px 6px 0 0;padding:10px 14px;font:13px monospace;cursor:pointer}
+.tb.on{color:#fff;background:#000;border-color:#444}
+#sp{flex:1}
+#red{align-self:center;margin-bottom:8px;background:#e00;color:#fff;border:0;border-radius:8px;padding:14px 26px;font:bold 18px monospace;cursor:pointer;box-shadow:0 0 14px #f006}
+#gear{align-self:center;margin:0 6px 8px;background:#161616;color:#ccc;border:1px solid #333;border-radius:6px;padding:10px 12px;font-size:16px;cursor:pointer}
+#menu{position:absolute;right:10px;top:68px;z-index:9;background:#111;border:1px solid #444;border-radius:6px;padding:6px}
+#menu button{display:block;width:100%;background:none;border:0;color:#ddd;font:13px monospace;text-align:left;padding:9px 12px;cursor:pointer}
+#menu button:hover{background:#222}
+#pane{flex:1;position:relative;min-height:0}
+#pre,#ta{position:absolute;inset:0;margin:0;padding:14px;font:13px/1.55 Consolas,Menlo,monospace;white-space:pre;tab-size:2;border:0;overflow:auto}
+#pre{overflow:hidden;color:#d4d4d4}
+#ta{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:0}
+#ta::selection{background:#264f78;color:transparent}
+i{font-style:normal}.t{color:#569cd6}.a{color:#9cdcfe}.s{color:#ce9178}.c{color:#6a9955}
+#farm{position:absolute;inset:0;overflow:auto;padding:16px 20px;font:14px/1.7 Consolas,Menlo,monospace}
+#farm.ed{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.ln{white-space:pre;min-height:1.7em}.ln::before{content:attr(data-n);display:inline-block;width:34px;margin-right:16px;color:#555;text-align:right}.k{color:#c586c0}.f{color:#dcdcaa}.n{color:#b5cea8}
+.ln input{background:none;border:0;outline:0;color:#ce9178;font:inherit;width:40%;caret-color:#fff}
+#scroller{flex:1;min-height:0;overflow:auto;position:relative;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+#zw{position:relative}
+#grid{position:absolute;left:0;top:0;display:flex;width:max-content;transform-origin:0 0}
+#zc{position:absolute;right:10px;bottom:44px;z-index:4;display:flex;align-items:center;gap:4px;background:#111c;border:1px solid #333;border-radius:8px;padding:4px}
+#zc button{background:#161616;color:#ddd;border:1px solid #333;border-radius:5px;width:34px;height:34px;font:16px monospace;cursor:pointer}
+#zl{color:#aaa;font:12px monospace;min-width:44px;text-align:center}
+.col{display:flex;flex-direction:column}
+.cell{padding:12px;overflow:visible;outline:0;white-space:pre;font:14px/1.6 Consolas,Menlo,monospace;color:#d4d4d4;min-height:30px}
+.col .top{flex:1}.col .bot{flex:1}
+.vd{flex:none;width:14px;position:relative;cursor:col-resize;touch-action:none}
+.vd::before,.vd::after{content:'';position:absolute;left:5px;width:3px;background:#555;border-radius:2px}
+.vd::before{top:14px;bottom:14px}
+#grid.hh .vd::before{bottom:calc(100% - var(--hp) + 5px)}
+#grid.hh .vd::after{top:calc(var(--hp) + 19px);bottom:14px}
+.hd{flex:none;height:14px;position:relative;cursor:row-resize;touch-action:none}
+.hd::before{content:'';position:absolute;left:14px;right:14px;top:5px;height:3px;background:#555;border-radius:2px}
+#farm .sw{cursor:pointer;border-bottom:1px dashed currentColor}
+#bar{flex:none;padding:7px 12px 7px 120px;background:#0b0b0b;border-top:1px solid #222;color:#777;font:12px monospace}
+#ghost{position:absolute;background:#ff9f1a;pointer-events:none;z-index:3}
+#ctx{position:fixed;z-index:20;background:#111;border:1px solid #555;border-radius:6px;padding:4px;min-width:220px}
+#ctx button{display:block;width:100%;background:none;border:0;color:#ddd;font:13px monospace;text-align:left;padding:9px 12px;cursor:pointer}
+#ctx button:hover{background:#222}
+#cr{display:flex;align-items:center;gap:7px;flex:none}
+.sq{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #666;cursor:pointer}
+#cp{width:30px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+.imgw{display:inline-block;resize:both;overflow:hidden;vertical-align:top;border:1px solid #333}
+.imgw img{display:block;width:100%;height:100%}
+#grid:not(.editing) .imgw{resize:none}
+#sd{position:fixed;left:10px;bottom:6px;z-index:6;background:#a00;color:#fff;border:0;border-radius:4px;padding:5px 9px;font:11px monospace;cursor:pointer}
+#tabs{flex:1;display:flex;gap:6px;overflow:hidden;min-width:0}
+.tb{flex:none;white-space:nowrap}
+#tools{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0b0b0b;border-bottom:1px solid #222;overflow-x:auto;white-space:nowrap}
+#tools button{flex:none;background:#161616;color:#ddd;border:1px solid #333;border-radius:5px;padding:7px 11px;font:13px monospace;cursor:pointer}
+#tools button:active{background:#2a2a2a}
+#sz{flex:none;color:#aaa;font:12px monospace;min-width:34px;text-align:center}
+.sq.on{outline:2px solid #fff;outline-offset:1px}
+.imgw.sel{outline:2px solid #4fc3f7}
+#pirates{position:absolute;inset:0;display:flex;flex-direction:column;background:#04141e}
+#pbar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#0b0b0b;border-bottom:1px solid #222;color:#999;font:12px monospace}
+.pm{background:#161616;color:#ddd;border:1px solid #333;border-radius:5px;padding:7px 11px;font:12px monospace;cursor:pointer}
+.pm.on{border-color:#4fc3f7;color:#fff}
+#pwrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+#pcv{border-radius:6px;box-shadow:0 0 0 2px #1d3a4a;touch-action:none}
+#ptouch{display:none;position:absolute;left:0;right:0;bottom:10px;padding:0 12px;justify-content:space-between;pointer-events:none}
+#ptouch div{display:flex;gap:10px}
+#ptouch button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0008;color:#fff;font-size:24px;touch-action:none}
+@media(pointer:coarse){#ptouch{display:flex}}
+@media(max-width:700px){
+#open{padding:14px 18px;font-size:16px;right:12px;bottom:12px}
+#red{padding:10px 12px;font-size:14px}
+#gear{padding:8px 10px}
+.tb{padding:9px 10px;font-size:12px}
+#pre,#ta,.ln input,.cell{font-size:16px}
+#bar{font-size:11px;padding-left:96px}
+#menu{right:6px}
+#zc button{width:40px;height:40px}
+}
+</style>
+<script type="application/json" id="farmdata">{"t":1795225881272,"h":53.86321795846089,"cols":[{"w":0.15,"top":"\u003cdiv>\u003cspan style=\"color: rgb(255, 159, 26); font-size: 18px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 12px;\">\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/div>\u003cdiv style=\"\">\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 16px;\">\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"font-size: 16px;\">\u003c/span>\u003c/span>\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"\">\u003cfont color=\"#ff4d4d\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"font-size: 22px;\">\u003cspan style=\"font-size: 20px;\">\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/font>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cfont color=\"#ff4d4d\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/font>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"\">\u003cfont color=\"#ff4d4d\" style=\"\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 10px;\">\u003cspan style=\"font-size: 8px;\">\u003cspan style=\"font-size: 10px;\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan class=\"sw\" data-a=\"Item\" data-b=\"Name\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 77, 77);\">Item\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/font>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"\">D\u003cspan style=\"\">aikon Radish \u003c/span>\u003c/span>\u003cspan style=\"\">= Rat\u003c/span>\u003c/span>\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"\">\u003cspan class=\"sw\" data-a=\"Carrots\" data-b=\"Mahala\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 77, 77); font-size: 12px;\">Carrots\u003c/span>\u003cbr>\u003c/span>\u003c/span>\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan style=\"\">\u003cspan class=\"sw\" data-a=\"Kohlrabi\" data-b=\"Mercy\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 77, 77); font-size: 12px;\">Kohlrabi\u003c/span>\u003cbr>\u003c/span>\u003c/span>\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cfont color=\"#ff4d4d\">\u003cspan class=\"sw\" data-a=\"Brussels Sprouts\" data-b=\"Liza\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 77, 77); font-size: 12px;\">Brussels Sprouts\u003c/span>\u003cbr>\u003c/font>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cfont color=\"#ff4d4d\" style=\"\">\u003cspan style=\"\">\u003cspan class=\"sw\" data-a=\"Skid Loader\" data-b=\"Sammy\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 77, 77);\">Skid Loader\u003c/span>\u003c/span>\u003c/font>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003cspan class=\"sw\" data-a=\"Loader (Bobcat)\" data-b=\"Lincoln\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 77, 77);\">Loader (Bobcat)\u003c/span>\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 77, 77);\">\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"\">\u003cspan style=\"font-size: 12px; color: rgb(255, 77, 77);\">\u003c/span>\u003c/p>\u003cp data-key=\"ZrEc5\" data-pm-slice=\"1 1 []\" style=\"\">\u003cfont color=\"#ff4d4d\">\u003c/font>\u003c/p>\u003c/div>","bot":"\u003cdiv>\u003cspan style=\"color: rgb(77, 163, 255);\">\u003c/span>\u003c/div>\u003cdiv style=\"\">\u003cfont color=\"#4da3ff\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"font-size: 22px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"color: rgb(77, 163, 255);\">Location\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/font>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(77, 163, 255);\">Packhouse = \u003c/span>\u003cfont color=\"#4da3ff\">Church/Youth Group\u003c/font>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#4da3ff\">Close field = M\u003c/font>\u003cspan style=\"color: rgb(77, 163, 255);\">y house\u003c/span>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#4da3ff\">Far field = T\u003c/font>\u003cspan style=\"color: rgb(77, 163, 255);\">heir house\u003c/span>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#4da3ff\">\u003c/font>\u003c/div>\u003cspan style=\"font-size: 10px;\">\u003cspan style=\"font-size: 12px;\">\u003cdiv style=\"\">\u003cfont color=\"#4da3ff\">Southfield = Summer Teams/Drama/Co-op\u003c/font>\u003c/div>\u003cdiv style=\"\">\u003cspan style=\"color: rgb(77, 163, 255);\">\u003cspan style=\"\">\u003cspan style=\"\">Pepperfield\u003cspan style=\"\"> \u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">= Work\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/div>\u003c/span>\u003c/span>\u003cdiv style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(77, 163, 255);\">\u003cspan style=\"font-size: 10px;\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003cspan style=\"\">\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 12px;\">\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/div>\u003cdiv>\u003cfont color=\"#4da3ff\">\u003c/font>\u003c/div>"},{"w":0.46186442269495603,"top":"\u003cdiv>\u003cspan class=\"sw\" data-a=\"Quantity\" data-b=\"What they are to you\" contenteditable=\"false\" draggable=\"true\" style=\"font-size: 20px; color: rgb(255, 159, 26);\">Quantity\u003c/span>\u003c/div>\u003cdiv style=\"\">\u003cspan style=\"color: rgb(255, 159, 26); font-size: 12px;\">1 = Sheep\u003c/span>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 159, 26);\">50 = Chicken\u003c/span>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 159, 26);\">100 = Duck\u003c/span>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(255, 159, 26);\">200 = \u003c/span>\u003cfont color=\"#ff9f1a\">\u003cspan style=\"\">Goose\u003c/span>\u003c/font>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#ff9f1a\">\u003cspan style=\"\">300 = Swan\u003c/span>\u003c/font>\u003c/div>","bot":"\u003cdiv>\u003cfont color=\"#39d353\">\u003c/font>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#39d353\">\u003c/font>\u003c/div>\u003cdiv style=\"\">\u003cfont color=\"#39d353\" style=\"\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"font-size: 22px;\">\u003cspan style=\"font-size: 20px;\">Doing\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/font>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#39d353\">Saw = Saw\u003c/font>\u003c/div>\u003cfont color=\"#39d353\" style=\"font-size: 12px;\">Planting = Talk to\u003c/font>\u003cdiv style=\"font-size: 12px;\">\u003cfont color=\"#39d353\">Harvest = Date\u003c/font>\u003c/div>\u003cdiv style=\"\">\u003cfont color=\"#a12eff\" style=\"font-size: 12px;\">\u003cspan style=\"color: rgb(57, 211, 83);\">Weeding = \u003c/span>\u003c/font>\u003cfont color=\"#39d353\">\u003cspan style=\"font-size: 12px;\">Telling them \u003c/span>\u003c/font>\u003cspan style=\"color: rgb(57, 211, 83); font-size: 12px;\">something.\u003c/span>\u003c/div>\u003cdiv style=\"font-size: 12px;\">\u003cb>\u003c/b>\u003c/div>\u003cdiv>\u003cb>\u003c/b>\u003c/div>"},{"w":0.38813557730504405,"top":"\u003cdiv>\u003cspan class=\"sw\" data-a=\"Music you're \nlistening to\" data-b=\"Vibe\" contenteditable=\"false\" draggable=\"true\" style=\"font-size: 20px; color: rgb(255, 122, 200);\">Music you're \nlistening to\u003c/span>\u003c/div>\u003cdiv>\u003cfont color=\"#ff7ac8\">\u003cspan style=\"font-size: 20px;\">\u003c/span>\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"font-size: 10px;\">\u003cspan style=\"font-size: 12px;\">\u003cspan style=\"\">\u003c/span>\u003cspan class=\"sw\" data-a=\"Piano (or Piano Guys)\" data-b=\"Happy/Good\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 122, 200);\">Piano (or Piano Guys)\u003c/span>\u003cspan style=\"\">\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan style=\"font-size: 12px;\">\u003cbr>\u003c/span>\u003c/font>\u003c/div>\u003cdiv>\u003cfont color=\"#ff7ac8\">\u003cspan style=\"font-size: 12px;\">\u003cspan class=\"sw\" data-a=\"Cello\" data-b=\"Sad/not good\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 122, 200);\">Cello\u003c/span>\u003cbr>\u003c/span>\u003c/font>\u003c/div>\u003cdiv>\u003cfont color=\"#ff7ac8\">\u003cspan style=\"font-size: 12px;\">\u003cspan class=\"sw\" data-a=\"River flows in you\" data-b=\"Romantic\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(255, 122, 200);\">River flows in you\u003c/span>\u003c/span>\u003c/font>\u003c/div>\u003cdiv>\u003cfont color=\"#ff7ac8\">\u003cspan style=\"font-size: 12px;\">\u003cbr>\u003c/span>\u003c/font>\u003c/div>","bot":"\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"font-size: 22px;\">\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"color: rgb(87, 71, 169);\">\u003cspan style=\"color: rgb(84, 68, 167);\">\u003cspan style=\"color: rgb(83, 68, 162);\">\u003cspan style=\"color: rgb(75, 60, 150);\">\u003cspan style=\"color: rgb(74, 59, 151);\">\u003cspan style=\"color: rgb(73, 58, 146);\">\u003cspan style=\"color: rgb(71, 56, 148);\">\u003cspan style=\"color: rgb(70, 56, 143);\">\u003cspan style=\"color: rgb(70, 55, 144);\">\u003cspan style=\"color: rgb(67, 52, 141);\">\u003cspan style=\"color: rgb(65, 50, 139);\">\u003cspan style=\"color: rgb(64, 49, 140);\">\u003cspan style=\"color: rgb(65, 50, 139);\">\u003cspan style=\"color: rgb(67, 51, 142);\">\u003cspan style=\"color: rgb(68, 53, 146);\">\u003cspan style=\"color: rgb(69, 53, 151);\">\u003cspan style=\"color: rgb(70, 54, 150);\">\u003cspan style=\"color: rgb(72, 55, 154);\">\u003cspan style=\"color: rgb(74, 57, 157);\">\u003cspan style=\"color: rgb(76, 59, 160);\">\u003cspan style=\"color: rgb(79, 62, 163);\">\u003cspan style=\"color: rgb(80, 63, 166);\">\u003cspan style=\"color: rgb(83, 66, 169);\">\u003cspan style=\"color: rgb(80, 64, 160);\">\u003cspan style=\"color: rgb(78, 63, 157);\">\u003cspan style=\"color: rgb(76, 61, 153);\">\u003cspan style=\"color: rgb(77, 62, 152);\">\u003cspan style=\"color: rgb(76, 61, 153);\">\u003cspan style=\"color: rgb(76, 60, 154);\">\u003cspan style=\"color: rgb(73, 58, 152);\">\u003cspan style=\"color: rgb(72, 56, 153);\">\u003cspan style=\"color: rgb(77, 56, 153);\">\u003cspan style=\"color: rgb(85, 56, 153);\">\u003cspan style=\"color: rgb(95, 56, 153);\">\u003cspan style=\"color: rgb(100, 56, 153);\">\u003cspan style=\"color: rgb(105, 56, 153);\">\u003cspan style=\"color: rgb(109, 56, 153);\">\u003cspan style=\"color: rgb(115, 59, 160);\">\u003cspan style=\"color: rgb(115, 58, 161);\">\u003cspan style=\"color: rgb(120, 60, 170);\">\u003cspan style=\"color: rgb(118, 57, 167);\">\u003cspan style=\"color: rgb(120, 59, 171);\">\u003cspan style=\"color: rgb(129, 60, 185);\">\u003cspan style=\"color: rgb(131, 61, 189);\">\u003cspan style=\"color: rgb(131, 60, 190);\">\u003cspan style=\"color: rgb(134, 61, 194);\">\u003cspan style=\"color: rgb(137, 64, 196);\">\u003cspan style=\"color: rgb(137, 63, 198);\">\u003cspan style=\"color: rgb(139, 65, 200);\">\u003cspan style=\"color: rgb(140, 63, 202);\">\u003cspan style=\"color: rgb(142, 64, 206);\">\u003cspan style=\"color: rgb(145, 66, 209);\">\u003cspan style=\"color: rgb(147, 69, 211);\">\u003cspan style=\"color: rgb(147, 68, 213);\">\u003cspan style=\"color: rgb(148, 66, 215);\">\u003cspan style=\"color: rgb(150, 69, 217);\">\u003cspan style=\"color: rgb(153, 70, 221);\">\u003cspan style=\"color: rgb(155, 73, 223);\">\u003cspan style=\"color: rgb(156, 70, 226);\">\u003cspan style=\"color: rgb(158, 73, 228);\">\u003cspan style=\"color: rgb(158, 71, 230);\">\u003cspan style=\"color: rgb(161, 75, 231);\">\u003cspan style=\"color: rgb(158, 71, 230);\">\u003cspan style=\"color: rgb(156, 68, 228);\">\u003cspan style=\"color: rgb(158, 71, 230);\">\u003cspan style=\"color: rgb(156, 67, 229);\">\u003cspan style=\"color: rgb(156, 65, 230);\">\u003cspan style=\"color: rgb(156, 64, 231);\">\u003cspan style=\"color: rgb(159, 65, 236);\">\u003cspan style=\"color: rgb(162, 65, 241);\">\u003cspan style=\"color: rgb(162, 63, 243);\">\u003cspan style=\"color: rgb(165, 66, 245);\">\u003cspan style=\"color: rgb(167, 65, 251);\">\u003cspan style=\"color: rgb(170, 66, 255);\">\u003cspan style=\"color: rgb(168, 61, 255);\">\u003cspan style=\"color: rgb(168, 62, 254);\">\u003cspan style=\"color: rgb(168, 61, 255);\">\u003cspan style=\"color: rgb(165, 57, 254);\">\u003cspan style=\"color: rgb(165, 56, 255);\">\u003cspan style=\"color: rgb(163, 52, 254);\">\u003cspan style=\"color: rgb(163, 51, 255);\">\u003cspan style=\"color: rgb(163, 52, 254);\">\u003cspan style=\"color: rgb(161, 47, 254);\">\u003cspan style=\"color: rgb(161, 46, 255);\">\u003cspan class=\"sw\" data-a=\"What it has\" data-b=\"What they know\" contenteditable=\"false\" draggable=\"true\" style=\"color: rgb(161, 46, 255);\">What it has\u003c/span>\u003cbr>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cdiv>\u003cspan style=\"font-size: 20px;\">\u003cspan style=\"font-size: 18px;\">\u003cspan style=\"font-size: 16px;\">\u003cspan style=\"font-size: 14px;\">\u003cspan style=\"font-size: 12px;\">\u003cfont color=\"#a12eff\">Weeds = \u003c/font>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cfont color=\"#a12eff\">\u003cspan style=\"font-size: 12px;\">They know something\u003c/span>\u003c/font>\u003c/div>\u003cdiv>\u003cfont color=\"#a12eff\">\u003cspan style=\"font-size: 12px;\">\u003cbr>\u003c/span>\u003c/font>\u003c/div>"}]}</script>
+<script type="text/plain" id="src"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLAR - Society of Logic and Reason</title>
+
+<style>
+:root{
+  --navy:#1c3fa8;
+  --navy-deep:#0f2563;
+  --gold:#a67c2e;
+  --gold-soft:#e9dcc0;
+  --text:#1f2937;
+  --muted:#55627a;
+  --page:#f1f4fb;
+  --surface:#ffffff;
+  --border:#d5ddee;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:var(--serif);font-size:18px;color:var(--text);background:var(--page);line-height:1.75}
+a{color:var(--navy);text-decoration-color:var(--gold);text-underline-offset:3px}
+a:hover{color:var(--gold)}
+main{flex:1;width:min(1040px,calc(100% - 32px));margin:0 auto 64px}
+
+/* Banner */
+.banner-container{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 14px;padding:12px 20px;background:var(--navy);border-bottom:3px solid var(--gold);text-align:center}
+.BannerText{font-size:30px;font-weight:700;letter-spacing:.14em;line-height:1.1;color:#ff8a1f}
+.BannerSub{font-size:13px;letter-spacing:.1em;color:var(--gold-soft)}
+
+/* Navigation */
+.tab{position:sticky;top:0;z-index:10;display:flex;justify-content:center;gap:4px;margin:0 0 36px;background:var(--surface);border-bottom:1px solid var(--border);font-family:var(--sans)}
+.tab button{appearance:none;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);cursor:pointer;padding:16px 26px 13px;margin:0;font:inherit;font-weight:600;font-size:15px;transition:color .15s,border-color .15s}
+.tab button:hover{color:var(--navy)}
+.tab button.active{color:var(--navy);border-bottom-color:var(--gold)}
+
+/* Content panels */
+.tabcontent{display:none;max-width:860px;margin:0 auto;padding:clamp(28px,5vw,56px);background:var(--surface);border:1px solid var(--border);border-radius:4px}
+.tabcontent h2,.tabcontent h3{font-family:var(--serif);color:var(--navy);line-height:1.25;font-weight:700}
+.tabcontent h2{font-size:clamp(28px,4vw,36px);margin-top:0}
+.tabcontent h3{font-size:22px;margin:42px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.tabcontent>h3:first-child{margin-top:0}
+.tabcontent p{margin:0 0 16px}
+.scripture{margin:0 0 16px;padding:4px 0 4px 20px;border-left:3px solid var(--gold);color:#374151}
+.note{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-size:15px;font-style:italic;color:var(--muted)}
+.responsive-text{max-width:80%;margin:0 auto 24px;text-align:center;color:var(--muted)}
+
+/* Members */
+.members-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px;margin:28px auto 0}
+.member{padding:20px 14px;text-align:center;background:var(--page);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:3px;font-family:var(--sans)}
+.member p{margin:3px 0;color:var(--muted);font-size:14px;line-height:1.5}
+.member p strong{color:var(--navy);font-family:var(--serif);font-size:18px}
+
+/* Articles */
+#articles{text-align:center}
+.pip-item{margin:0 0 20px}
+.pip-item a{display:block;width:min(720px,100%);margin:0 auto;padding:20px 26px;color:var(--navy);text-decoration:none;font-weight:700;font-size:19px;line-height:1.45;text-align:left;background:var(--page);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:3px}
+.pip-item a:hover{background:#e6ecfa;border-left-color:var(--navy)}
+.spaced{margin:56px auto;border:none;border-top:1px solid var(--border);width:min(720px,100%)}
+
+/* Videos */
+.no-videos{text-align:center;padding:10px 0 36px}
+.no-videos h2{margin:0;font-size:24px}
+.video-wrapper{display:grid;place-items:center;width:100%;aspect-ratio:16/9;border-radius:3px;background:var(--navy-deep);border:1px solid var(--border);color:var(--gold-soft);font:600 20px var(--sans)}
+#videos>hr{border:0;border-top:1px solid var(--border);margin:0 0 36px}
+
+/* Footer */
+.footer-bar{width:100%;background:var(--navy-deep);color:#c9d6f5;border-top:4px solid var(--gold);padding:28px 20px;font-family:var(--sans);font-size:15px}
+.footer-container{width:min(1040px,100%);margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px 36px}
+.footer-right{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
+.footer-bar a{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:600}
+.footer-bar a:hover{color:var(--gold-soft);text-decoration:underline}
+.footer-right span{color:#9aa3b5}
+
+@media(max-width:899px){
+  .tab{position:relative;flex-wrap:wrap;margin-bottom:24px}
+  .tab button{flex:1 1 calc(50% - 4px);padding:13px 10px 10px}
+  .responsive-text{max-width:95%}
+  .footer-container{justify-content:center;text-align:center}
+  .footer-right{justify-content:center}
+}
+@media(max-width:520px){
+  body{font-size:17px}
+  .members-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .member{padding:14px 8px}
+  .pip-item a{padding:16px;font-size:17px}
+}
+</style>
+
+<script>
+function goToMembers(event) {
+  event.preventDefault();
+  document.querySelector("button[onclick*='members']").click();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openTab(event, tabName) {
+  var tabcontent = document.getElementsByClassName("tabcontent");
+  var tablinks = document.getElementsByClassName("tablinks");
+
+  for (var index = 0; index < tabcontent.length; index++) {
+    tabcontent[index].style.display = "none";
+  }
+
+  for (var linkIndex = 0; linkIndex < tablinks.length; linkIndex++) {
+    tablinks[linkIndex].classList.remove("active");
+  }
+
+  document.getElementById(tabName).style.display = "block";
+  event.currentTarget.classList.add("active");
+}
+
+// Preview mode: links are display-only
+document.addEventListener("click", function (e) {
+  if (e.target.closest("a")) e.preventDefault();
+});
+
+window.addEventListener("DOMContentLoaded", function () {
+  document.getElementsByClassName("tablinks")[0].click();
+});
+<\/script>
+
+</head>
+<body>
+
+<header>
+  <div class="banner-container">
+    <div class="BannerText">SOLAR</div>
+    <div class="BannerSub">Society of Logic and Reason</div>
+  </div>
+</header>
+
+<nav class="tab" aria-label="Main">
+  <button class="tablinks" onclick="openTab(event, 'about')">About</button>
+  <button class="tablinks" onclick="openTab(event, 'members')">Members</button>
+  <button class="tablinks" onclick="openTab(event, 'articles')">Articles</button>
+  <button class="tablinks" onclick="openTab(event, 'videos')">Videos</button>
+</nav>
+
+<main>
+
+<div class="tabcontent" id="members">
+  <h3>Members</h3>
+  <div class="members-grid">
+    <div class="member">
+      <p><strong>Lincoln</strong></p>
+      <p>-Founder-</p>
+      <p>-Charlie Kirk fan-</p>
+    </div>
+    <div class="member">
+      <p><strong>Lucas</strong></p>
+      <p>-Co-founder-</p>
+      <p>-Writer-</p>
+    </div>
+    <div class="member">
+      <p><strong>Sammy</strong></p>
+      <p>-Co-founder-</p>
+      <p>-Tech-</p>
+    </div>
+    <div class="member">
+      <p><strong>Ben</strong></p>
+      <p>-Member-</p>
+      <p>-Researcher-</p>
+    </div>
+    <div class="member">
+      <p><strong>Ian</strong></p>
+      <p>-Member-</p>
+      <p>-Meetings-</p>
+    </div>
+    <div class="member">
+      <p><strong>Logan</strong></p>
+      <p>-Member-</p>
+      <p>-Observer-</p>
+    </div>
+    <div class="member">
+      <p><strong>Elijah</strong></p>
+      <p>-Member-</p>
+      <p>-Idea Generator-</p>
+    </div>
+  </div>
+</div>
+
+
+<div class="tabcontent" id="about">
+
+  <p style="text-indent: 20px;">Hi There! Welcome to the Society of Logic and Reason. The number of people who reject the Christian faith and accept other worldviews is continuously growing because of a lack of important foundational truths. And along with the skepticism comes a broadening amount of worldviews and ideas, such as Naturalism, Materialism, Postmodernism, and many more. It is our mission to equip ourselves and others with the primary truths of Christianity and respectfully point out the flaws in other worldviews.</p>
+
+  <h3>Core Values</h3>
+  <p style="text-indent: 20px;">The Society of Logic and Reason is founded and governed by logic, which is right thinking. All things that SOLAR occupants decide for the club, be it moral or opinionated, shall be dictated by correct reasoning, using logic. That is to say, one cannot be perfectly logical, because logic (correct thinking) is based on God. God is the only one perfectly logical in all he does. And since we are not God, we are not perfectly logical. However, this does not mean we should not try to be logical. God calls us to be like Him. So we should try to be logical in everything we do.</p>
+
+  <h3>Mission statement</h3>
+  <p style="text-indent: 20px;">Mature in knowledge and wisdom of logic and the Bible, equipping ourselves to stand up for moral values, uphold a Biblical worldview, and ultimately defend truth.</p>
+  <p class="scripture">1 Peter 3:15 “But in your hearts honor Christ the Lord as holy, always being prepared to make a defense to anyone who asks you for a reason for the hope that is in you; yet do it with gentleness and respect.”</p>
+  <p class="scripture">Titus 2:6-8 “Likewise, urge the younger men to be self-controlled. Show yourself in all respects to be a model of good works, and in your teaching show integrity, dignity, and sound speech that cannot be condemned, so that an opponent may be put to shame, having nothing evil to say about us.”</p>
+
+  <h3>WHO are we?</h3>
+  <p style="text-indent: 20px;">We are The Society of Logic and Reason, or SOLAR. We are a group of homeschooled, conservative christian young men co-founded by Lincoln, Lucas, Sammy. <a href="#" onclick="goToMembers(event)">All Members</a>.
+  To become a member you must be invited by a current member, agree with our Terms and Conditions, and the supermajority of SOLAR members must vote for you to join.</p>
+
+  <h3>WHAT do we do?</h3>
+  <p style="text-indent: 20px;">We meet to learn logic, reasoning, critical thinking and apologetics, to use for defending the Truth. Our first step is to examine what we believe and why we believe it, follow the evidence where it leads, and equip ourselves for defending the Truth. With the knowledge we gain, we defend our position in articles and videos.</p>
+
+  <h3>WHAT do we believe?</h3>
+  <p>We believe in Jesus Christ, the son of God
+  <br>We affirm the
+  <a href="apostlescreed.html">Apostles Creed</a>
+  and
+  <a href="nicenecreed.html">Nicene Creed</a>.
+  <br>We believe that “all Scripture is given by inspiration of God.” (2 Timothy 3:16)
+  <br>We believe in creation and oppose evolution.
+  <br>We believe abortion is murder.
+  <br>We believe marriage is between one man and one woman for life.(Matthew19:5)
+  <br>We believe God created them male and female.(Genesis 1:27)</p>
+
+  <h3>WHEN did we start?</h3>
+  <p>Spring 2025</p>
+
+  <h3>WHERE do we live?</h3>
+  <p>We are from the Great Lakes Region.</p>
+
+  <h3>WHY do we exist?</h3>
+  <p style="text-indent: 20px;">So many people are led astray by errors world views, false beliefs, false assumptions and misinterpretations of evidences,  for whatever reason people believe theses things, they lead to unfulfilled lives, broken relationships, murder, selfishness, wickedness and eventually hell.
+  We exist to get people to come back to there creator, to show them there error and present to them the Truth.</p>
+  <p class="scripture">“For this is good and acceptable in the sight of God our Savior, who desires all men to be saved and to come to the knowledge of the truth.” 1 Timothy 2:3-4</p>
+
+  <p class="note">All articles, notes, and other content was creatively written by real human beings. The code layout of this website was created using AI</p>
+</div>
+
+
+<div class="tabcontent" id="articles">
+  <h2>Articles</h2>
+
+  <div class="pip-item">
+    <a href="Article1.html">If God is Moral, Just, Loving, and Good,<br>
+      Why Does He Allow Evil and Suffering on Earth?</a>
+  </div>
+
+  <hr class="spaced">
+
+  <h2>THE PROVE IT POST</h2>
+  <p class="responsive-text">The Prove It Post is a post that proves Ben's points. This post is independant of SOLAR and the points presented in them may or may not be agreed upon by all members of the society.</p>
+
+  <div class="pip-item">
+    <a href="THEPROVEITPOST02ThisisAmerica.html">
+      THE PROVE IT POST #2<br>
+      This is America!</a>
+  </div>
+
+  <div class="pip-item">
+    <a href="THEPROVEITPOST03Sundayisnotpartoftheweekend.html">
+      THE PROVE IT POST #3<br>
+      Sunday is not part of the weekend!</a>
+  </div>
+
+  <div class="pip-item">
+    <a href="THEPROVEITPOST04AntiAdornment.html">
+      Go to Prove It Post #4<br>
+      Girls shouldn't adorn themselves in vain jewelry and makeup!</a>
+  </div>
+</div>
+
+
+<div class="tabcontent" id="videos">
+  <div class="no-videos">
+    <h2>No SOLAR videos recorded yet</h2>
+  </div>
+
+  <hr>
+
+  <h3>Other Videos about Logic and Truth</h3>
+  <div class="video-wrapper">&#9654; Video player</div>
+</div>
+
+</main>
+
+<div class="footer-bar">
+  <div class="footer-container">
+    <a href="https://www.youtube.com/@societyoflogicandreason">
+      <span>&#9654; @societyoflogicandreason</span>
+    </a>
+
+    <div class="footer-right">
+      <a href="#">Contact us</a>
+      <span>societyoflogicandreason@gmail.com</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+</script>
+<script type="text/plain" id="art">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Article 1 - SOLAR</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="article-header">
+  <a href="index.html" class="back-link">&larr; Back to SOLAR</a>
+  <h1>If God is Moral, Just, Loving, and Good,<br>
+  Why Does He Allow Evil and Suffering on Earth?</h1>
+</header>
+
+<main class="article">
+  <section id="intro">
+    <p><!-- introduction --></p>
+  </section>
+
+  <section id="argument">
+    <h2>The Problem of Evil</h2>
+    <p><!-- main argument --></p>
+  </section>
+
+  <section id="response">
+    <h2>A Biblical Response</h2>
+    <p><!-- response --></p>
+  </section>
+</main>
+
+<footer class="article-footer">
+  <a href="index.html">Society of Logic and Reason</a>
+</footer>
+
+</body>
+</html>
+</script>
+</head>
+<body>
+<iframe id="prev" title="Website preview"></iframe>
+<button id="open">&lt;/&gt; View Website Code</button>
+
+<div id="code">
+  <div id="top">
+    <div id="tabs">
+      <button class="tb" data-t="pirates">Pirates</button>
+      <button class="tb on" data-t="html">index.html</button>
+      <button class="tb" data-t="art">Article1.html</button>
+    </div>
+    <button id="gear" class="h" title="Settings">⚙</button>
+    <button id="red">▶ Launch Website</button>
+    <div id="menu" class="h">
+      <button id="te">Edit mode: OFF</button>
+      <button id="ib">Add image…</button>
+      <button id="dlb">Download HTML (to share)</button>
+      <button id="ub">Upload HTML (load its FARM code)…</button>
+      <input type="file" id="upf" accept=".html,.htm,text/html" class="h">
+      <input type="file" id="img" accept="image/*" class="h">
+    </div>
+  </div>
+  <div id="tools" class="h">
+    <button id="u1" title="Undo (Ctrl+Z)">↶</button><button id="u2" title="Redo (Ctrl+Y)">↷</button>
+    <span id="cr"><input type="color" id="cp" value="#ff9f1a"></span>
+    <button id="s1">A−</button><span id="sz">auto</span><button id="s2">A+</button>
+    <button id="c1b">Switch word</button><button id="sc">Split ▏</button><button id="sr">Split ▔</button>
+  </div>
+  <div id="pane">
+    <div id="ed"><pre id="pre"></pre><textarea id="ta" spellcheck="false" wrap="off"></textarea></div>
+    <div id="farm" class="h"></div>
+    <div id="pirates" class="h">
+      <div id="pbar"><button class="pm on" data-m="1">1 Player</button><button class="pm" data-m="2">2 Players</button><span id="phelp"></span></div>
+      <div id="pwrap"><canvas id="pcv" width="960" height="600"></canvas>
+        <div id="ptouch"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><div><button data-k="u">&#9973;</button><button data-k="f">&#128165;</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ctx" class="h"><button id="c1">Make word switch…</button><button id="c2">Remove this column</button><button id="c3">Remove row line</button></div>
+<button id="sd" class="h">self-destruct</button>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ORIG='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const SRC=$('#src').textContent.replace(/<\\\/script>/g,'</scr'+'ipt>').trim();
+const ART=$('#art').textContent.trim();
+$('#prev').srcdoc=SRC;
+let T='html',stage=0,edit=false,lastR=null,ph=null,cx=0,selImg=null,keep=0,dragEl=null,hist=[],hi=-1,lt=0,Z=1;
+const pend={color:null,size:null};
+const C={b:'#4da3ff',g:'#39d353',w:'#ffffff',r:'#ff4d4d',p:'#ff7ac8',o:'#ff9f1a',d:'#d4d4d4'};
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rgb=h=>{const n=parseInt(h.slice(1),16);return `rgb(${n>>16}, ${n>>8&255}, ${n&255})`};
+const elOf=r=>r.startContainer.nodeType==1?r.startContainer:r.startContainer.parentElement;
+
+/* ---------- decoy code tabs (nothing here is ever saved) ---------- */
+const ta=$('#ta'),pre=$('#pre');
+function hl(t){return esc(t).replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[\w-]+)|(&gt;)|("[^"]*")|([\w-]+)(?==)/g,(m,c,t,g,s)=>`<i class=${c?'c':(t||g)?'t':s?'s':'a'}>${m}</i>`)}
+function upd(){pre.innerHTML=hl(ta.value)+'\n'}
+ta.oninput=upd;
+ta.onscroll=()=>{pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft};
+
+/* ---------- FARM: fake module + puzzle gates, then the real editor ---------- */
+function hj(t){return esc(t).replace(/(\/\/[^\n]*)|("[^"]*"|'[^']*')|\b(const|export|import|from|function|return|if|else|new|let|true|false|null)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()|\b(\w+)(?=:)/g,(m,c,s,k,n,f)=>`<i class=${c?'c':s?'s':k?'k':n?'n':f?'f':'a'}>${m}</i>`)}
+const CODE=[
+'// FARM :: Frontend Asset Routing Module v2.3',
+"'use strict';",
+'',
+"import { registerRoute, loadAsset } from './core/router.js';",
+"import { applyTheme } from './core/theme.js';",
+'',
+'export const THEME = {',
+'  navy: "#1c3fa8",',
+'  navyDeep: "#0f2563",',
+'  gold: "#a67c2e",',
+'  page: "#f1f4fb",',
+'  fontBody: "Iowan Old Style",',
+'  fontUi: "Inter",',
+'};',
+'',
+'export const ROUTES = {',
+'  about: "/about",',
+'  members: "/members",',
+'  articles: "/articles",',
+'  videos: "/videos",',
+'  contact: "/contact",',
+'};',
+'',
+'export const LAYOUT = {',
+'  bannerHeight: 170,',
+'  maxWidth: 1040,',
+'  articleWidth: 720,',
+'  memberGridMin: 160,',
+'  mobileBreakpoint: 899,',
+'  navSticky: true,',
+'};',
+'',
+'export function resolveAsset(key, fallback = null) {',
+'  const entry = ASSET_TABLE[key];',
+'  if (!entry) return fallback;',
+'  return loadAsset(entry.path, { cache: true });',
+'}',
+'',
+'Object.entries(ROUTES).forEach(([name, path]) => registerRoute(name, path));',
+'applyTheme(THEME);',
+''];
+let D=load();
+function load(){let e=null,l=null;try{e=JSON.parse($('#farmdata').textContent)}catch(_){}try{l=JSON.parse(localStorage.getItem('solarFarm'))}catch(_){}
+ return [e,l].filter(x=>x&&x.cols).sort((a,b)=>b.t-a.t)[0]||{t:0,h:null,cols:[{w:1,top:'',bot:''}]}}
+function farm(){
+ const f=$('#farm');f.className=stage==2?'ed':'';
+ if(stage==2){hist=[];hi=-1;Z=1;snap(true);grid();ui();return}
+ const inp='<input id=gate autocomplete=off autocapitalize=off spellcheck=false>';
+ f.innerHTML=stage==0
+  ?CODE.map((l,i)=>`<div class=ln data-n=${i+1}>${hj(l)}</div>`).join('')+`<div class=ln data-n=${CODE.length+1}><i class=k>export const</i> <i class=a>DAIKON</i> = ${inp};</div>`
+  :`<div class=ln data-n=1><i class=n>50</i> = ${inp}</div>`;
+ const g=$('#gate');g.focus();
+ g.oninput=()=>{const v=g.value.toLowerCase();if(stage==0&&v.includes('rat')||stage==1&&v.includes('chicken')){stage++;farm()}};
+ ui()}
+function sync(){$$('#grid .sw').forEach(s=>s.textContent=s.dataset.a);const clean=h=>h.replace(/ sel"/g,'"');
+ $$('#grid .col').forEach((c,i)=>{D.cols[i].top=clean(c.querySelector('.top').innerHTML);const b=c.querySelector('.bot');if(b)D.cols[i].bot=clean(b.innerHTML)})}
+function persist(){D.t=Date.now();try{localStorage.setItem('solarFarm',JSON.stringify(D))}catch(_){const b=$('#bar');if(b)b.textContent='Too big to save in this browser (try a smaller image). Use Download updated HTML.'}}
+function save(f){sync();persist();snap(f);fit()}
+function snap(f){const s=JSON.stringify({c:D.cols,h:D.h});if(hist[hi]===s)return;const n=Date.now();if(!f&&hi>0&&n-lt<800)hist[hi]=s;else{hist.length=hi+1;hist.push(s);hi++}lt=n}
+function go(d){const j=hi+d;if(j<0||j>=hist.length)return;hi=j;const o=JSON.parse(hist[hi]);D.cols=o.c;D.h=o.h;grid();persist()}
+function bar(){$('#bar').textContent=innerWidth<700?(edit?'EDIT MODE':'VIEW MODE'):edit?'EDIT · Ctrl+Z undo · Ctrl+Shift+B/G/W/R/P/O color · Ctrl+Shift+↑/↓ text size · hold Ctrl+arrows to place a line, release to set · right-click for more':'VIEW MODE · click ⚙ to edit'}
+function grid(fi=0,fp='top'){
+ const f=$('#farm');f.innerHTML='<div id=scroller><div id=zw><div id=grid></div></div></div><div id=zc><button id=z1>&minus;</button><span id=zl></span><button id=z2>+</button><button id=z3 title="Reset zoom">1:1</button></div><div id=bar></div>';
+ const gr=$('#grid'),sc=$('#scroller');gr.className=(edit?'editing':'')+(D.h!=null?' hh':'');selImg=null;
+ D.cols.forEach((c,i)=>{
+  if(i){const v=document.createElement('div');v.className='vd';v.onpointerdown=e=>drag(e,i-1);gr.append(v)}
+  const col=document.createElement('div');col.className='col';col.style.flex=c.w;
+  col.innerHTML=`<div class="cell top"${D.h!=null?' style="flex:none"':''}>${c.top}</div>`+(D.h!=null?`<div class=hd></div><div class="cell bot">${c.bot}</div>`:'');
+  gr.append(col)});
+ $$('.cell').forEach(c=>{c.contentEditable=edit;c.spellcheck=false;c.onkeydown=key;c.oninput=()=>save()});
+ $$('.hd').forEach(h=>h.onpointerdown=dragH);
+ $('#z1').onclick=()=>setZ(Z/1.25);$('#z2').onclick=()=>setZ(Z*1.25);$('#z3').onclick=()=>setZ(1);
+ $$('#zc button').forEach(b=>b.onmousedown=e=>e.preventDefault());
+ let pz=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ sc.addEventListener('touchstart',e=>{if(e.touches.length==2)pz={d:dist(e.touches),z:Z}},{passive:true});
+ sc.addEventListener('touchmove',e=>{if(e.touches.length==2&&pz){e.preventDefault();const t=e.touches;setZ(pz.z*dist(t)/pz.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)}},{passive:false});
+ sc.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null});
+ sc.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZ(Z*(e.deltaY<0?1.1:.9),e.clientX,e.clientY)}},{passive:false});
+ new ResizeObserver(zsize).observe(gr);
+ bar();fit();const t=$$('.col')[fi];if(edit&&t)t.querySelector('.'+fp).focus()}
+function zsize(){const gr=$('#grid'),zw=$('#zw');if(gr&&zw){zw.style.width=gr.offsetWidth*Z+'px';zw.style.height=gr.offsetHeight*Z+'px'}}
+function fit(){const sc=$('#scroller');if(!sc)return;const gr=$('#grid');
+ gr.style.transform=`scale(${Z})`;gr.style.minWidth=sc.clientWidth/Z+'px';gr.style.minHeight=sc.clientHeight/Z+'px';
+ const tops=$$('.col .top');
+ if(D.h!=null){tops.forEach(t=>t.style.height='auto');const H=Math.max(...tops.map(t=>t.offsetHeight),sc.clientHeight/Z*D.h/100);tops.forEach(t=>t.style.height=H+'px');gr.style.setProperty('--hp',H+'px')}
+ zsize();const l=$('#zl');if(l)l.textContent=Math.round(Z*100)+'%'}
+function setZ(z,cx,cy){const sc=$('#scroller');if(!sc)return;z=Math.max(.3,Math.min(3,z));const r=z/Z,b=sc.getBoundingClientRect(),px=(cx==null?b.left+sc.clientWidth/2:cx)-b.left,py=(cy==null?b.top+sc.clientHeight/2:cy)-b.top,sl=(sc.scrollLeft+px)*r-px,st=(sc.scrollTop+py)*r-py;
+ Z=z;fit();sc.scrollLeft=sl;sc.scrollTop=st}
+function drag(e,i){if(!edit)return;e.preventDefault();sync();const W=$('#grid').offsetWidth,tot=D.cols.reduce((a,c)=>a+c.w,0),x0=e.clientX,a=D.cols[i].w,b=D.cols[i+1].w;
+ const mv=ev=>{D.cols[i].w=Math.max(.15,Math.min(a+b-.15,a+(ev.clientX-x0)/Z/W*tot));D.cols[i+1].w=a+b-D.cols[i].w;$$('.col').forEach((c,k)=>c.style.flex=D.cols[k].w)};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);save(true)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+function dragH(e){if(!edit)return;e.preventDefault();const gr=$('#grid'),sc=$('#scroller');
+ const mv=ev=>{D.h=Math.max(5,Math.min(95,(ev.clientY-gr.getBoundingClientRect().top)/sc.clientHeight*100));fit()};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);save(true)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+
+/* ---------- typing style (color / size), selection styling ---------- */
+function restore(){const s=getSelection(),an=s.rangeCount&&s.anchorNode,ae=an&&(an.nodeType==1?an:an.parentElement);if(ae&&ae.closest('.cell')){lastR=s.getRangeAt(0).cloneRange();return true}if(lastR&&$$('.cell').some(c=>c.contains(lastR.startContainer))){elOf(lastR).closest('.cell').focus();s.removeAllRanges();s.addRange(lastR);return true}return false}
+function styleSel(css){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0),sp=document.createElement('span');Object.assign(sp.style,css);
+ sp.append(r.extractContents());
+ sp.querySelectorAll('*').forEach(x=>{if(x.classList.contains('imgw'))return;for(const k in css)x.style[k]=x.classList.contains('sw')?css[k]:''});
+ r.insertNode(sp);const nr=document.createRange();nr.selectNodeContents(sp);s.removeAllRanges();s.addRange(nr)}
+function setColor(c){pend.color=c;$$('#cr .sq').forEach(b=>b.classList.toggle('on',b.dataset.c==c));restore();styleSel({color:c});save(true)}
+function bump(d){if(selImg){selImg.style.width=Math.max(40,selImg.offsetWidth+d*20)+'px';selImg.style.height='auto';save(true);return}
+ restore();const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0),base=pend.size&&s.isCollapsed?pend.size:Math.round(parseFloat(getComputedStyle(elOf(r)).fontSize)),z=Math.max(8,Math.min(80,base+d*2));
+ pend.size=z;$('#sz').textContent=z;if(!s.isCollapsed){styleSel({fontSize:z+'px'});save(true)}}
+function arm(e){if(!edit||(!pend.color&&!pend.size))return;const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return;const r=s.getRangeAt(0),el=elOf(r);if(!el||!el.closest('.cell'))return;
+ const cs=getComputedStyle(el),css={};if(pend.color&&cs.color!=rgb(pend.color))css.color=pend.color;if(pend.size&&Math.round(parseFloat(cs.fontSize))!=pend.size)css.fontSize=pend.size+'px';
+ if(!Object.keys(css).length)return;
+ const sp=document.createElement('span');Object.assign(sp.style,css);
+ if(e.type=='beforeinput'){if(e.inputType!='insertText'||!e.data)return;e.preventDefault();sp.textContent=e.data}else sp.textContent='\u200b';
+ r.insertNode(sp);const t=sp.firstChild,nr=document.createRange();nr.setStart(t,t.length);nr.collapse(true);s.removeAllRanges();s.addRange(nr);if(e.type=='beforeinput')save()}
+$('#farm').addEventListener('beforeinput',e=>{if(e.inputType=='historyUndo'){e.preventDefault();go(-1)}else if(e.inputType=='historyRedo'){e.preventDefault();go(1)}else arm(e)},true);
+$('#farm').addEventListener('compositionstart',arm,true);
+
+/* ---------- keyboard ---------- */
+function key(e){
+ const n=$$('.col'),i=n.indexOf(e.target.closest('.col')),part=e.target.classList.contains('bot')?'bot':'top',K=e.key,k=K.toLowerCase(),M=e.ctrlKey||e.metaKey;
+ if(M&&!e.shiftKey&&!e.altKey&&k=='z'){e.preventDefault();go(-1);return}
+ if(M&&((!e.shiftKey&&k=='y')||(e.shiftKey&&k=='z'))){e.preventDefault();go(1);return}
+ if(M&&e.shiftKey&&K.length==1&&C[k]){e.preventDefault();setColor(C[k]);return}
+ if(M&&e.shiftKey&&(K=='ArrowUp'||K=='ArrowDown')){e.preventDefault();bump(K=='ArrowUp'?1:-1);return}
+ if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&/^Arrow(Left|Right|Up|Down)$/.test(K)){
+  e.preventDefault();const v=K=='ArrowLeft'||K=='ArrowRight',d=(K=='ArrowRight'||K=='ArrowDown')?1:-1;
+  if(!ph||ph.v!=v)ph={v,i,part,p:v?.5:(D.h==null?50:D.h)};
+  ph.p=v?Math.max(.05,Math.min(.95,ph.p+d*.05)):Math.max(5,Math.min(95,ph.p+d*5));
+  ghost()}}
+function ghost(){let g=$('#ghost');const gr=$('#grid');if(!g){g=document.createElement('div');g.id='ghost';gr.append(g)}
+ const c=$$('.col')[ph.i];
+ g.style.cssText=ph.v?`left:${c.offsetLeft+c.offsetWidth*ph.p}px;top:14px;bottom:14px;width:3px`:`top:${$('#scroller').clientHeight/Z*ph.p/100}px;left:14px;right:14px;height:3px`}
+function commit(){const p=ph;ph=null;const g=$('#ghost');if(g)g.remove();sync();
+ if(p.v){if(D.cols.length>=6)return;const a=D.cols[p.i],w=a.w;a.w=w*p.p;D.cols.splice(p.i+1,0,{w:w*(1-p.p),top:'',bot:''})}else D.h=p.p;
+ grid(p.i,p.part);save(true)}
+addEventListener('keyup',e=>{if(e.key=='Control'&&ph)commit()});
+addEventListener('blur',()=>{ph=null;const g=$('#ghost');if(g)g.remove()});
+function rmCol(i){if(D.cols.length<2)return;sync();const j=i?i-1:1,a=D.cols[i],b=D.cols[j];b.top+=a.top;b.bot+=a.bot;b.w+=a.w;D.cols.splice(i,1);grid(Math.max(0,i-1));save(true)}
+function rmRow(){if(D.h==null)return;sync();D.cols.forEach(c=>{c.top+=c.bot?'<br>'+c.bot:'';c.bot=''});D.h=null;grid();save(true)}
+function curPos(){restore();const el=lastR&&elOf(lastR),c=el&&el.closest('.col');return{i:c?$$('.col').indexOf(c):0,part:el&&el.closest('.bot')?'bot':'top'}}
+
+/* ---------- selection memory, word switch, copy/paste/move, images ---------- */
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode,el=n&&(n.nodeType==1?n:n.parentElement);if(el&&el.closest&&el.closest('.cell'))lastR=s.getRangeAt(0).cloneRange()});
+function mkSw(a,b,col){const sp=document.createElement('span');sp.className='sw';sp.dataset.a=a;sp.dataset.b=b;sp.contentEditable=false;sp.draggable=true;sp.textContent=a;if(col)sp.style.color=col;return sp}
+function mkSwap(){if(!restore())return;const s=getSelection(),r=s.getRangeAt(0),n=elOf(r);
+ let a=s.toString().trim();if(!a){a=prompt('Word to show first:');if(!a)return}
+ const b=prompt('Click "'+a+'" to switch it to:');if(!b)return;
+ const sp=mkSw(a,b,getComputedStyle(n).color);
+ r.deleteContents();r.insertNode(sp);r.setStartAfter(sp);r.collapse(true);s.removeAllRanges();s.addRange(r);save(true)}
+function tidy(node,out){node.childNodes.forEach(n=>{
+ if(n.nodeType==3)out.append(n.textContent);
+ else if(n.nodeType==1){
+  if(n.classList.contains('sw'))out.append(mkSw(n.dataset.a||n.textContent,n.dataset.b||n.textContent,n.style.color));
+  else if(n.classList.contains('imgw')){const c=n.cloneNode(true);c.classList.remove('sel');c.contentEditable=false;out.append(c)}
+  else if(n.tagName=='BR')out.append(document.createElement('br'));
+  else{const col=n.style&&n.style.color,fs=n.style&&n.style.fontSize;let t=out;if(col||fs){t=document.createElement('span');if(col)t.style.color=col;if(fs)t.style.fontSize=fs;out.append(t)}tidy(n,t);if(/^(DIV|P|LI|H\d)$/.test(n.tagName))out.append(document.createElement('br'))}}})}
+document.addEventListener('paste',e=>{const c=e.target.closest&&e.target.closest('.cell');if(!c||!edit)return;const h=e.clipboardData.getData('text/html');if(!/class=["']?(sw|imgw)/.test(h))return;
+ e.preventDefault();const f=document.createDocumentFragment();tidy(new DOMParser().parseFromString(h,'text/html').body,f);
+ const s=getSelection(),r=s.getRangeAt(0);r.deleteContents();r.insertNode(f);r.collapse(false);s.removeAllRanges();s.addRange(r);save(true)});
+$('#farm').addEventListener('dragstart',e=>{const s=edit&&e.target.closest&&e.target.closest('.sw,.imgw');dragEl=s||null;if(s)e.dataTransfer.setData('text/plain',s.textContent||' ')});
+$('#farm').addEventListener('dragover',e=>{if(dragEl&&edit)e.preventDefault()});
+$('#farm').addEventListener('drop',e=>{if(!dragEl||!edit||!e.target.closest('.cell'))return;e.preventDefault();let r;
+ if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(e.clientX,e.clientY);else{const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
+ if(!r||dragEl.contains(r.startContainer)){dragEl=null;return}
+ r.collapse(true);r.insertNode(dragEl);dragEl=null;save(true)});
+$('#farm').addEventListener('click',e=>{const s=e.target.closest('.sw');if(s)s.textContent=s.textContent==s.dataset.a?s.dataset.b:s.dataset.a;
+ const im=e.target.closest('.imgw');$$('.imgw.sel').forEach(x=>x.classList.remove('sel'));selImg=edit&&im?im:null;if(selImg)selImg.classList.add('sel')});
+$('#farm').addEventListener('mouseup',()=>{if(edit&&$('#grid'))save()});
+$('#farm').addEventListener('contextmenu',e=>{const c=e.target.closest('.cell');if(!edit||!c)return;e.preventDefault();cx=$$('.col').indexOf(c.closest('.col'));
+ const m=$('#ctx');m.style.left=Math.min(e.clientX,innerWidth-240)+'px';m.style.top=Math.min(e.clientY,innerHeight-140)+'px';m.classList.remove('h');
+ $('#c2').classList.toggle('h',D.cols.length<2);$('#c3').classList.toggle('h',D.h==null)});
+addEventListener('click',e=>{$('#ctx').classList.add('h');if(!e.target.closest('#menu,#gear'))$('#menu').classList.add('h')});
+$('#c1').onclick=mkSwap;$('#c2').onclick=()=>rmCol(cx);$('#c3').onclick=rmRow;
+Object.entries(C).forEach(([k,c])=>{const b=document.createElement('b');b.className='sq';b.style.background=c;b.dataset.c=c;b.title='Ctrl+Shift+'+k.toUpperCase();b.onclick=()=>setColor(c);$('#cr').insertBefore(b,$('#cp'))});
+$('#cp').oninput=e=>setColor(e.target.value);
+$('#u1').onclick=()=>go(-1);$('#u2').onclick=()=>go(1);$('#s1').onclick=()=>bump(-1);$('#s2').onclick=()=>bump(1);$('#c1b').onclick=mkSwap;
+$('#sc').onclick=()=>{ph={v:true,...curPos(),p:.5};commit()};
+$('#sr').onclick=()=>{if(D.h==null){ph={v:false,...curPos(),p:50};commit()}else rmRow()};
+$$('#tools button,#tools .sq,#ctx button').forEach(b=>b.onmousedown=e=>e.preventDefault());
+$('#ib').onclick=()=>{keep=Date.now()+120000;$('#menu').classList.add('h');$('#img').click()};
+$('#img').onchange=e=>{keep=0;const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{const im=new Image();im.onload=()=>{const m=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*m;cv.height=im.height*m;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  const w=document.createElement('span');w.className='imgw';w.contentEditable=false;w.draggable=true;w.style.width='240px';const g=new Image();g.src=cv.toDataURL(f.type=='image/png'?'image/png':'image/jpeg',.85);w.append(g);
+  let r=lastR;if(!r||!$$('.cell').some(c=>c.contains(r.startContainer))){r=document.createRange();r.selectNodeContents($('.cell'));r.collapse(false)}
+  r.insertNode(w);save(true)};im.src=rd.result};rd.readAsDataURL(f);e.target.value=''};
+
+/* ---------- download / self-destruct ---------- */
+function dl(){save(true);const j=JSON.stringify(D).replace(/</g,'\\u003c');
+ const out=ORIG.replace(new RegExp('(<scr'+'ipt type="application/json" id="farmdata">)[\\s\\S]*?(</scr'+'ipt>)'),(m,a,b)=>a+j+b);
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));l.download='index.html';l.click()}
+function cleanSite(){return SRC.replace(/\/\/ Preview mode[^\n]*\ndocument\.addEventListener\("click"[\s\S]*?\}\);\n/,'')
+ .replace('href="apostlescreed.html"','href="https://societyoflogicandreason.com/apostlescreed.html"')
+ .replace('href="nicenecreed.html"','href="https://societyoflogicandreason.com/nicenecreed.html"')
+ .replace('<a href="#">Contact us</a>','<a href="https://docs.google.com/forms/d/e/1FAIpQLSd4tzoZIApbPpWJfuULUSi3Po1Sutl6LiL_ptDvvQqXcwZ26g/viewform?usp=header" target="_blank" rel="noopener">Contact us</a>')}
+function boom(){if(!confirm('Self-destruct?\n\nThis erases the secret FARM code saved in this browser and downloads a clean, website-only index.html. The file on your computer or host is not touched until you replace it with the clean one.'))return;
+ try{localStorage.removeItem('solarFarm')}catch(_){}
+ D={t:0,h:null,cols:[{w:1,top:'',bot:''}]};const clean=cleanSite();
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([clean],{type:'text/html'}));l.download='index.html';l.click();
+ document.open();document.write(clean);document.close()}
+
+/* ---------- mode switching ---------- */
+function ui(){const f=T=='farm',s2=f&&stage==2;$('#red').textContent=f?'CODE RED':'▶ Launch Website';$('#gear').classList.toggle('h',!s2);$('#sd').classList.toggle('h',!s2);$('#tools').classList.toggle('h',!(s2&&edit));$('#menu').classList.add('h');fitTabs()}
+function tab(t){T=t;ph=null;$$('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const code=t=='html'||t=='art';
+ $('#ed').classList.toggle('h',!code);$('#farm').classList.add('h');$('#pirates').classList.toggle('h',t!='pirates');
+ if(code){PG.stop();ta.value=t=='art'?ART:SRC;upd();ta.scrollTop=0;ta.scrollLeft=0}else PG.start();ui()}
+function showCode(){$('#prev').classList.add('h');$('#open').classList.add('h');$('#code').style.display='flex';tab('html')}
+function showPrev(){PG.stop();if(stage==2&&T=='farm'&&$('#grid'))save();$('#code').style.display='none';$('#prev').classList.remove('h');$('#open').classList.remove('h');stage=0;edit=false;T='html';ph=null;selImg=null;$('#ctx').classList.add('h');$('#sd').classList.add('h');$('#gear').classList.add('h');$('#menu').classList.add('h');$('#tools').classList.add('h')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Date.now()<keep)return;if($('#code').style.display=='flex')showPrev()}else keep=0});
+$('#open').onclick=showCode;$('#red').onclick=showPrev;$('#sd').onclick=boom;
+$$('.tb').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#gear').onclick=()=>$('#menu').classList.toggle('h');
+$('#te').onclick=()=>{sync();edit=!edit;$('#te').textContent='Edit mode: '+(edit?'ON':'OFF');grid();ui()};
+$('#dlb').onclick=()=>{$('#menu').classList.add('h');dl()};
+
+/* ---------- tab labels: shorten from the front until they fit ---------- */
+$$('.tb').forEach(b=>b.dataset.l=b.textContent);
+function fitTabs(){const bs=$$('.tb'),t=$('#tabs');if(!t||$('#code').style.display!='flex')return;
+ const cur=bs.map(b=>b.dataset.l);bs.forEach((b,i)=>b.textContent=cur[i]);
+ let g=400;while(t.scrollWidth>t.clientWidth&&g--){let k=0;cur.forEach((l,i)=>{if(l.length>cur[k].length)k=i});const r=cur[k].replace(/^…/,'');if(r.length<=3)break;cur[k]='…'+r.slice(1);bs[k].textContent=cur[k]}}
+addEventListener('resize',fitTabs);
+
+/* ---------- upload: take only the FARM code out of another HTML file ---------- */
+function safe(h){const d=new DOMParser().parseFromString('<body>'+h,'text/html');d.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(x=>x.remove());
+ d.body.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name)}));return d.body.innerHTML}
+$('#ub').onclick=()=>{keep=Date.now()+120000;$('#menu').classList.add('h');$('#upf').click()};
+$('#upf').onchange=e=>{keep=0;const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{const m=new RegExp('<scr'+'ipt type="application/json" id="farmdata">([\\s\\S]*?)</scr'+'ipt>').exec(rd.result);let o=null;try{o=m&&JSON.parse(m[1])}catch(_){}
+  if(!o||!Array.isArray(o.cols)||!o.cols.length){alert('No FARM code found in that file.');return}
+  if(!confirm('Replace the current FARM code with the one from "'+f.name+'"?'))return;
+  sync();D={t:Date.now(),h:typeof o.h=='number'?o.h:null,cols:o.cols.slice(0,6).map(c=>({w:+c.w>0?+c.w:1,top:safe(String(c.top||'')),bot:safe(String(c.bot||''))}))};
+  grid();save(true)};rd.readAsText(f)};
+
+/* ---------- PIRATES: red team vs blue team ---------- */
+const PG=(()=>{
+const W=960,H=600,cv=$('#pcv'),g=cv.getContext('2d'),wrap=$('#pwrap');
+const RED='#e53935',BLUE='#1e88e5';
+const ISL=[{x:480,y:300,r:56},{x:250,y:140,r:36},{x:710,y:460,r:36},{x:250,y:470,r:26},{x:710,y:130,r:26}];
+let run=false,raf=0,last=0,mode=1,ships=[],balls=[],parts=[],score=[0,0],over=0,msg='',done=false;
+const keys={},tc={l:0,r:0,f:0,u:0};
+const norm=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+function mk(t,x,a){return{t,x,y:H/2,a,v:60,hp:100,cd:0,aiCd:1,col:t?BLUE:RED,dead:false}}
+function reset(){ships=[mk(0,110,0),mk(1,W-110,Math.PI)];balls=[];parts=[];over=0;msg=''}
+function newMatch(){score=[0,0];done=false;reset()}
+function spawn(x,y,n,c,spd,r,life){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=Math.random()*spd;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:life*(.6+Math.random()*.4),max:life,r:r*(.6+Math.random()*.6),c})}}
+
+function ai(s,e){
+ const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),rel=norm(ang-s.a);
+ let want=d>320?ang:ang-Math.sign(rel||1)*Math.PI/2;
+ const px=s.x+Math.cos(s.a)*120,py=s.y+Math.sin(s.a)*120;
+ for(const i of ISL)if(Math.hypot(px-i.x,py-i.y)<i.r+45)want=Math.atan2(s.y-i.y,s.x-i.x);
+ if(s.x<70||s.x>W-70||s.y<70||s.y>H-70)want=Math.atan2(H/2-s.y,W/2-s.x);
+ const diff=norm(want-s.a);
+ const side=Math.abs(Math.abs(rel)-Math.PI/2)<.28;
+ return{l:diff<-.06,r:diff>.06,u:d>240,s:false,f:d<300&&side&&s.aiCd<=0};
+}
+function inp(s){
+ const k=keys;
+ if(s.t==0)return{l:k.a||(mode==1&&k.ArrowLeft)||tc.l,r:k.d||(mode==1&&k.ArrowRight)||tc.r,u:k.w||(mode==1&&k.ArrowUp)||tc.u,s:k.s||(mode==1&&k.ArrowDown),f:k[' ']||(mode==1&&k.Enter)||tc.f};
+ if(mode==2)return{l:k.ArrowLeft,r:k.ArrowRight,u:k.ArrowUp,s:k.ArrowDown,f:k.Enter};
+ return ai(s,ships[0]);
+}
+function fire(s){
+ s.cd=1.3;
+ for(const side of[-1,1]){const a=s.a+side*Math.PI/2+(Math.random()-.5)*.12,cx=Math.cos(a),cy=Math.sin(a);
+  balls.push({x:s.x+cx*14,y:s.y+cy*14,vx:cx*320+Math.cos(s.a)*s.v,vy:cy*320+Math.sin(s.a)*s.v,life:.8,t:s.t});
+  spawn(s.x+cx*18,s.y+cy*18,6,'#ddd',50,5,.5)}
+}
+function step(dt){
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
+ parts=parts.filter(p=>p.life>0);
+ if(done)return;
+ if(over>0){over-=dt;if(over<=0){if(score[0]>=3||score[1]>=3){done=true;msg=(score[0]>=3?'RED':'BLUE')+' TEAM WINS THE SEAS!'}else reset()}}
+ for(const s of ships){
+  if(s.dead)continue;
+  const i=over>0?{}:inp(s);
+  s.a+=((i.r?1:0)-(i.l?1:0))*1.7*dt;
+  const target=i.u?125:i.s?25:60;
+  s.v+=(target-s.v)*dt*1.5;
+  s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;
+  s.x=Math.max(22,Math.min(W-22,s.x));s.y=Math.max(22,Math.min(H-22,s.y));
+  for(const n of ISL){const dx=s.x-n.x,dy=s.y-n.y,d=Math.hypot(dx,dy)||1,m=n.r+18;if(d<m){s.x=n.x+dx/d*m;s.y=n.y+dy/d*m;s.v*=.9}}
+  s.cd-=dt;s.aiCd-=dt;
+  if(i.f&&s.cd<=0){fire(s);s.aiCd=.4+Math.random()*1.2}
+  if(Math.random()<dt*14)spawn(s.x-Math.cos(s.a)*24,s.y-Math.sin(s.a)*24,1,'rgba(255,255,255,.7)',6,3,.7);
+ }
+ const[a,b]=ships;
+ if(!a.dead&&!b.dead){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<40){const p=(40-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}}
+ for(const o of balls){
+  o.x+=o.vx*dt;o.y+=o.vy*dt;o.life-=dt;
+  for(const s of ships)if(!s.dead&&s.t!=o.t&&Math.hypot(s.x-o.x,s.y-o.y)<22){o.life=0;s.hp-=12;spawn(o.x,o.y,10,'#ffb74d',110,4,.5)}
+  for(const n of ISL)if(Math.hypot(o.x-n.x,o.y-n.y)<n.r){o.life=0;spawn(o.x,o.y,5,'#d7c28a',60,3,.4)}
+  if(o.life<=0&&Math.hypot(o.vx,o.vy)>0)spawn(o.x,o.y,6,'rgba(255,255,255,.8)',60,4,.5)
+ }
+ balls=balls.filter(o=>o.life>0);
+ if(over<=0)for(const s of ships)if(!s.dead&&s.hp<=0){
+  s.dead=true;const w=1-s.t;score[w]++;over=2.2;msg=(w?'BLUE':'RED')+' SHIP SCORES!';
+  spawn(s.x,s.y,40,'#ff7043',200,7,1);spawn(s.x,s.y,30,'#333',120,8,1.2);spawn(s.x,s.y,20,'#8d6e63',150,5,1.2)}
+}
+function ship(s,t){
+ g.save();g.translate(s.x,s.y);g.rotate(s.a);
+ g.beginPath();g.moveTo(27,0);g.quadraticCurveTo(10,-13,-21,-11);g.lineTo(-21,11);g.quadraticCurveTo(10,13,27,0);g.closePath();
+ g.fillStyle='#6d4c2a';g.fill();g.lineWidth=3;g.strokeStyle=s.col;g.stroke();
+ g.beginPath();g.moveTo(21,0);g.quadraticCurveTo(8,-8,-16,-7);g.lineTo(-16,7);g.quadraticCurveTo(8,8,21,0);g.closePath();g.fillStyle='#a1783f';g.fill();
+ g.fillStyle='#222';for(const y of[-9,9]){g.fillRect(-6,y-1.5,5,3);g.fillRect(6,y-1.5,5,3)}
+ g.fillStyle=s.col;g.strokeStyle='#fff';g.lineWidth=1.5;
+ g.beginPath();g.rect(-3,-17,7,34);g.fill();g.stroke();
+ g.beginPath();g.rect(12,-11,5,22);g.fill();g.stroke();
+ g.fillStyle='#3e2a14';g.beginPath();g.arc(0,0,3.5,0,6.283);g.fill();
+ g.restore();
+}
+function draw(t){
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0e6a8c');gr.addColorStop(1,'#0a3d5c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=2;
+ for(let y=20;y<H;y+=44)for(let x=(y/44%2)*30;x<W;x+=60){const o=Math.sin(t/700+x*.05+y)*4;g.beginPath();g.moveTo(x,y+o);g.quadraticCurveTo(x+12,y+o-6,x+24,y+o);g.stroke()}
+ for(const n of ISL){
+  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(n.x,n.y,n.r+14,0,6.283);g.fill();
+  g.fillStyle='#e6cf8e';g.beginPath();g.arc(n.x,n.y,n.r+6,0,6.283);g.fill();
+  g.fillStyle='#3f8f3f';g.beginPath();g.arc(n.x,n.y,n.r-4,0,6.283);g.fill();
+  g.fillStyle='#2f7a35';g.beginPath();g.arc(n.x+3,n.y-2,n.r*.55,0,6.283);g.fill();
+  g.fillStyle='#6d4c2a';g.beginPath();g.arc(n.x,n.y,4,0,6.283);g.fill()}
+ for(const p of parts){g.globalAlpha=Math.max(0,p.life/p.max);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}
+ g.globalAlpha=1;
+ for(const s of ships)if(!s.dead)ship(s,t);
+ for(const o of balls){g.fillStyle='#111';g.beginPath();g.arc(o.x,o.y,4.5,0,6.283);g.fill();g.fillStyle='#777';g.beginPath();g.arc(o.x-1,o.y-1,1.6,0,6.283);g.fill()}
+ for(const s of ships)if(!s.dead){
+  g.fillStyle='#000a';g.fillRect(s.x-22,s.y-34,44,8);
+  g.fillStyle=s.hp>50?'#4caf50':s.hp>25?'#ffc107':'#f44336';g.fillRect(s.x-21,s.y-33,42*Math.max(0,s.hp)/100,6);
+  g.fillStyle='#000a';g.fillRect(s.x-22,s.y-25,44,3);g.fillStyle='#eee';g.fillRect(s.x-22,s.y-25,44*(1-Math.max(0,s.cd)/1.3),3)}
+ g.textAlign='center';g.font='bold 26px Consolas,Menlo,monospace';
+ g.fillStyle='#fff';g.fillText('-',W/2,36);
+ g.textAlign='right';g.fillStyle='#ff6b66';g.fillText('RED  '+score[0],W/2-18,36);
+ g.textAlign='left';g.fillStyle='#64b5ff';g.fillText(score[1]+'  BLUE',W/2+18,36);
+ g.font='12px Consolas,Menlo,monospace';g.fillStyle='#fff9';g.textAlign='center';g.fillText('first to 3 wins',W/2,54);
+ if(msg){g.fillStyle='#0009';g.fillRect(0,H/2-50,W,100);g.font='bold 40px Consolas,Menlo,monospace';g.fillStyle=msg.startsWith('RED')?'#ff6b66':'#64b5ff';g.fillText(msg,W/2,H/2+8);
+  if(done){g.font='16px Consolas,Menlo,monospace';g.fillStyle='#fff';g.fillText('Press Space or tap to play again',W/2,H/2+36)}}
+}
+function loop(ts){if(!run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;step(dt);draw(ts);raf=requestAnimationFrame(loop)}
+function resize(){const r=wrap.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H);if(s>0){cv.style.width=W*s+'px';cv.style.height=H*s+'px'}}
+function help(){$('#phelp').textContent=mode==1?'Sail: WASD or arrows · Fire broadside: Space or Enter · Red ship vs Blue AI':'Red: WASD + Space · Blue: arrows + Enter'}
+function setMode(m){mode=m;$$('.pm').forEach(b=>b.classList.toggle('on',+b.dataset.m==m));help();newMatch()}
+function start(){run=true;setMode(mode);resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function stop(){run=false;cancelAnimationFrame(raf);for(const k in keys)keys[k]=false;for(const k in tc)tc[k]=0}
+addEventListener('resize',()=>{if(run)resize()});
+addEventListener('keydown',e=>{if(!run)return;const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=true;
+ if(done&&(k==' '||k=='Enter'))newMatch();
+ if(k==' '||k.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+cv.addEventListener('pointerdown',()=>{if(done)newMatch()});
+$$('.pm').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+$$('#ptouch button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();tc[k]=1;if(done)newMatch()};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{tc[k]=0}))});
+return{start,stop};
+})();
+</script></body></html>
