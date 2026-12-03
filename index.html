@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOLAR - (Code)</title>
+<title>Solar Pirates</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#000;font-family:Consolas,Menlo,monospace}
@@ -67,17 +68,20 @@ i{font-style:normal}.t{color:#569cd6}.a{color:#9cdcfe}.s{color:#ce9178}.c{color:
 #sz{flex:none;color:#aaa;font:12px monospace;min-width:34px;text-align:center}
 .sq.on{outline:2px solid #fff;outline-offset:1px}
 .imgw.sel{outline:2px solid #4fc3f7}
-#pirates{position:absolute;inset:0;display:flex;flex-direction:column;background:#04141e}
-#pbar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#0b0b0b;border-bottom:1px solid #222;color:#999;font:12px monospace}
-.pm{background:#161616;color:#ddd;border:1px solid #333;border-radius:5px;padding:7px 11px;font:12px monospace;cursor:pointer}
-.pm.on{border-color:#4fc3f7;color:#fff}
-#pwrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-#pcv{border-radius:6px;box-shadow:0 0 0 2px #1d3a4a;touch-action:none}
-#ptouch{display:none;position:absolute;left:0;right:0;bottom:10px;padding:0 12px;justify-content:space-between;pointer-events:none}
-#ptouch div{display:flex;gap:10px}
-#ptouch button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0008;color:#fff;font-size:24px;touch-action:none}
-@media(pointer:coarse){#ptouch{display:flex}}
+#tr{align-self:center;margin-bottom:8px;background:#161616;color:#9cdcfe;border:1px solid #333;border-radius:6px;padding:10px 12px;font:13px monospace;cursor:pointer}
+#trp{position:absolute;inset:0;z-index:8;background:#000;overflow:auto}
+#trh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #222;color:#fff;font:bold 16px monospace}
+#trb{padding:16px;max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.trr{display:flex;gap:8px;align-items:center}
+.trr select{flex:1;min-width:0;background:#111;color:#fff;border:1px solid #333;border-radius:6px;padding:10px;font:15px monospace}
+#trp button{background:#161616;color:#ddd;border:1px solid #333;border-radius:6px;padding:9px 13px;font:14px monospace;cursor:pointer}
+#tin{min-height:110px;background:#0b0b0b;color:#fff;border:1px solid #333;border-radius:8px;padding:12px;font:16px monospace;resize:vertical;outline:0}
+#tout{min-height:110px;background:#0b0b0b;border:1px solid #333;border-radius:8px;padding:12px;font:16px/1.6 monospace;color:#d4d4d4;white-space:pre-wrap}
+#tout b,#tsrc b{font-weight:400}.c-person{color:#ff4d4d}.c-place{color:#4da3ff}.c-action{color:#39d353}.c-qty{color:#ff9f1a}.c-vibe{color:#ff7ac8}.c-know{color:#a566e8}.c-other{color:#ccc}#tsrc{min-height:40px;background:#0b0b0b;border:1px solid #333;border-radius:8px;padding:12px;font:16px/1.6 monospace;color:#d4d4d4;white-space:pre-wrap}#tsrc:empty{display:none}#tgo{background:#39d353!important;color:#000!important;font-weight:bold}
+#tst{color:#777;font:12px monospace;min-height:16px}
+#trg{padding:40px 16px;max-width:780px;margin:0 auto;font:20px monospace;color:#d4d4d4}#trg input{background:#0b0b0b;border:1px solid #333;border-radius:6px;color:#ce9178;font:inherit;padding:8px 12px;width:200px;outline:0}#tout .um{color:#777}
 @media(max-width:700px){
+#tr{padding:8px 9px;font-size:12px}
 #open{padding:14px 18px;font-size:16px;right:12px;bottom:12px}
 #red{padding:10px 12px;font-size:14px}
 #gear{padding:8px 10px}
@@ -430,34 +434,46 @@ window.addEventListener("DOMContentLoaded", function () {
 <div id="code">
   <div id="top">
     <div id="tabs">
-      <button class="tb" data-t="pirates">Pirates</button>
+      <button class="tb" data-t="farm">Programmable Interface Routing And Tactical Engine System · PIRATES.html</button>
       <button class="tb on" data-t="html">index.html</button>
       <button class="tb" data-t="art">Article1.html</button>
     </div>
-    <button id="gear" class="h" title="Settings">⚙</button>
-    <button id="red">▶ Launch Website</button>
+    <button id="tr" class="h">Translator</button>
+    <button id="gear" class="h" title="Settings">&#9881;</button>
+    <button id="red">&#9654; Launch Website</button>
     <div id="menu" class="h">
       <button id="te">Edit mode: OFF</button>
       <button id="ib">Add image…</button>
       <button id="dlb">Download HTML (to share)</button>
-      <button id="ub">Upload HTML (load its FARM code)…</button>
+      <button id="ub">Upload HTML (load its PIRATES code)…</button>
       <input type="file" id="upf" accept=".html,.htm,text/html" class="h">
       <input type="file" id="img" accept="image/*" class="h">
     </div>
   </div>
   <div id="tools" class="h">
-    <button id="u1" title="Undo (Ctrl+Z)">↶</button><button id="u2" title="Redo (Ctrl+Y)">↷</button>
+    <button id="u1" title="Undo (Ctrl+Z)">&#8630;</button><button id="u2" title="Redo (Ctrl+Y)">&#8631;</button>
     <span id="cr"><input type="color" id="cp" value="#ff9f1a"></span>
-    <button id="s1">A−</button><span id="sz">auto</span><button id="s2">A+</button>
-    <button id="c1b">Switch word</button><button id="sc">Split ▏</button><button id="sr">Split ▔</button>
+    <button id="s1">A&minus;</button><span id="sz">auto</span><button id="s2">A+</button>
+    <button id="c1b">Switch word</button><button id="sc">Split &#9615;</button><button id="sr">Split &#9620;</button>
   </div>
   <div id="pane">
     <div id="ed"><pre id="pre"></pre><textarea id="ta" spellcheck="false" wrap="off"></textarea></div>
     <div id="farm" class="h"></div>
-    <div id="pirates" class="h">
-      <div id="pbar"><button class="pm on" data-m="1">1 Player</button><button class="pm" data-m="2">2 Players</button><span id="phelp"></span></div>
-      <div id="pwrap"><canvas id="pcv" width="960" height="600"></canvas>
-        <div id="ptouch"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><div><button data-k="u">&#9973;</button><button data-k="f">&#128165;</button></div></div>
+    <div id="trp" class="h">
+      <div id="trh"><span>Translator</span><button id="trx">&#10005; Close</button></div>
+      <div id="trg" class="h"></div>
+      <div id="trb">
+        <div class="trr">
+          <select id="tf"><option value="auto">Auto-detect</option><option value="en">English</option><option value="farm">Pirate code</option></select>
+          <button id="tsw" title="Swap">&#8644;</button>
+          <select id="tt"><option value="en">English</option><option value="farm">Pirate code</option></select>
+        </div>
+        <textarea id="tin" placeholder="Type a word or a sentence…" spellcheck="false"></textarea>
+        <div><button id="tgo">Translate</button></div>
+        <div id="tsrc"></div>
+        <div id="tout"></div>
+        <div id="tst"></div>
+        <div><button id="tcp">Copy translation</button></div>
       </div>
     </div>
   </div>
@@ -485,10 +501,10 @@ function upd(){pre.innerHTML=hl(ta.value)+'\n'}
 ta.oninput=upd;
 ta.onscroll=()=>{pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft};
 
-/* ---------- FARM: fake module + puzzle gates, then the real editor ---------- */
+/* ---------- PIRATES: fake module + puzzle gates, then the real editor ---------- */
 function hj(t){return esc(t).replace(/(\/\/[^\n]*)|("[^"]*"|'[^']*')|\b(const|export|import|from|function|return|if|else|new|let|true|false|null)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()|\b(\w+)(?=:)/g,(m,c,s,k,n,f)=>`<i class=${c?'c':s?'s':k?'k':n?'n':f?'f':'a'}>${m}</i>`)}
 const CODE=[
-'// FARM :: Frontend Asset Routing Module v2.3',
+'// PIRATES :: Programmable Interface Routing And Tactical Engine System v2.3',
 "'use strict';",
 '',
 "import { registerRoute, loadAsset } from './core/router.js';",
@@ -537,10 +553,10 @@ function farm(){
  if(stage==2){hist=[];hi=-1;Z=1;snap(true);grid();ui();return}
  const inp='<input id=gate autocomplete=off autocapitalize=off spellcheck=false>';
  f.innerHTML=stage==0
-  ?CODE.map((l,i)=>`<div class=ln data-n=${i+1}>${hj(l)}</div>`).join('')+`<div class=ln data-n=${CODE.length+1}><i class=k>export const</i> <i class=a>DAIKON</i> = ${inp};</div>`
+  ?CODE.map((l,i)=>`<div class=ln data-n=${i+1}>${hj(l)}</div>`).join('')+`<div class=ln data-n=${CODE.length+1}><i class=k>export const</i> <i class=a>PIRATES</i> = ${inp};</div>`
   :`<div class=ln data-n=1><i class=n>50</i> = ${inp}</div>`;
  const g=$('#gate');g.focus();
- g.oninput=()=>{const v=g.value.toLowerCase();if(stage==0&&v.includes('rat')||stage==1&&v.includes('chicken')){stage++;farm()}};
+ g.oninput=()=>{const v=g.value.toLowerCase();if(stage==0&&(v.includes('guestions')||v.includes('questions'))){stage=2;farm()}};
  ui()}
 function sync(){$$('#grid .sw').forEach(s=>s.textContent=s.dataset.a);const clean=h=>h.replace(/ sel"/g,'"');
  $$('#grid .col').forEach((c,i)=>{D.cols[i].top=clean(c.querySelector('.top').innerHTML);const b=c.querySelector('.bot');if(b)D.cols[i].bot=clean(b.innerHTML)})}
@@ -681,19 +697,18 @@ function cleanSite(){return SRC.replace(/\/\/ Preview mode[^\n]*\ndocument\.addE
  .replace('href="apostlescreed.html"','href="https://societyoflogicandreason.com/apostlescreed.html"')
  .replace('href="nicenecreed.html"','href="https://societyoflogicandreason.com/nicenecreed.html"')
  .replace('<a href="#">Contact us</a>','<a href="https://docs.google.com/forms/d/e/1FAIpQLSd4tzoZIApbPpWJfuULUSi3Po1Sutl6LiL_ptDvvQqXcwZ26g/viewform?usp=header" target="_blank" rel="noopener">Contact us</a>')}
-function boom(){if(!confirm('Self-destruct?\n\nThis erases the secret FARM code saved in this browser and downloads a clean, website-only index.html. The file on your computer or host is not touched until you replace it with the clean one.'))return;
+function boom(){if(!confirm('Self-destruct?\n\nThis erases the secret PIRATES code saved in this browser and downloads a clean, website-only index.html. The file on your computer or host is not touched until you replace it with the clean one.'))return;
  try{localStorage.removeItem('solarFarm')}catch(_){}
  D={t:0,h:null,cols:[{w:1,top:'',bot:''}]};const clean=cleanSite();
  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([clean],{type:'text/html'}));l.download='index.html';l.click();
  document.open();document.write(clean);document.close()}
 
 /* ---------- mode switching ---------- */
-function ui(){const f=T=='farm',s2=f&&stage==2;$('#red').textContent=f?'CODE RED':'▶ Launch Website';$('#gear').classList.toggle('h',!s2);$('#sd').classList.toggle('h',!s2);$('#tools').classList.toggle('h',!(s2&&edit));$('#menu').classList.add('h');fitTabs()}
-function tab(t){T=t;ph=null;$$('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const code=t=='html'||t=='art';
- $('#ed').classList.toggle('h',!code);$('#farm').classList.add('h');$('#pirates').classList.toggle('h',t!='pirates');
- if(code){PG.stop();ta.value=t=='art'?ART:SRC;upd();ta.scrollTop=0;ta.scrollLeft=0}else PG.start();ui()}
+function ui(){const f=T=='farm',s2=f&&stage==2;$('#red').textContent=f?'CODE RED':'▶ Launch Website';$('#gear').classList.toggle('h',!s2);{const v=s2&&!edit;$('#tr').classList.toggle('h',!v);if(!v)$('#trp').classList.add('h')}$('#sd').classList.toggle('h',!s2);$('#tools').classList.toggle('h',!(s2&&edit));$('#menu').classList.add('h');fitTabs()}
+function tab(t){T=t;ph=null;$$('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const dec=t!='farm';$('#ed').classList.toggle('h',!dec);$('#farm').classList.toggle('h',dec);
+ if(dec){ta.value=t=='art'?ART:SRC;upd();ta.scrollTop=0;ta.scrollLeft=0}else{stage=0;edit=false;$('#te').textContent='Edit mode: OFF';farm()}ui()}
 function showCode(){$('#prev').classList.add('h');$('#open').classList.add('h');$('#code').style.display='flex';tab('html')}
-function showPrev(){PG.stop();if(stage==2&&T=='farm'&&$('#grid'))save();$('#code').style.display='none';$('#prev').classList.remove('h');$('#open').classList.remove('h');stage=0;edit=false;T='html';ph=null;selImg=null;$('#ctx').classList.add('h');$('#sd').classList.add('h');$('#gear').classList.add('h');$('#menu').classList.add('h');$('#tools').classList.add('h')}
+function showPrev(){if(stage==2&&T=='farm'&&$('#grid'))save();$('#code').style.display='none';$('#prev').classList.remove('h');$('#open').classList.remove('h');stage=0;edit=false;T='html';ph=null;selImg=null;$('#ctx').classList.add('h');$('#sd').classList.add('h');$('#gear').classList.add('h');$('#menu').classList.add('h');$('#tools').classList.add('h');$('#trp').classList.add('h')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Date.now()<keep)return;if($('#code').style.display=='flex')showPrev()}else keep=0});
 $('#open').onclick=showCode;$('#red').onclick=showPrev;$('#sd').onclick=boom;
 $$('.tb').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -714,130 +729,125 @@ function safe(h){const d=new DOMParser().parseFromString('<body>'+h,'text/html')
 $('#ub').onclick=()=>{keep=Date.now()+120000;$('#menu').classList.add('h');$('#upf').click()};
 $('#upf').onchange=e=>{keep=0;const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
  rd.onload=()=>{const m=new RegExp('<scr'+'ipt type="application/json" id="farmdata">([\\s\\S]*?)</scr'+'ipt>').exec(rd.result);let o=null;try{o=m&&JSON.parse(m[1])}catch(_){}
-  if(!o||!Array.isArray(o.cols)||!o.cols.length){alert('No FARM code found in that file.');return}
-  if(!confirm('Replace the current FARM code with the one from "'+f.name+'"?'))return;
+  if(!o||!Array.isArray(o.cols)||!o.cols.length){alert('No PIRATES code found in that file.');return}
+  if(!confirm('Replace the current PIRATES code with the one from "'+f.name+'"?'))return;
   sync();D={t:Date.now(),h:typeof o.h=='number'?o.h:null,cols:o.cols.slice(0,6).map(c=>({w:+c.w>0?+c.w:1,top:safe(String(c.top||'')),bot:safe(String(c.bot||''))}))};
   grid();save(true)};rd.readAsText(f)};
 
-/* ---------- PIRATES: red team vs blue team ---------- */
-const PG=(()=>{
-const W=960,H=600,cv=$('#pcv'),g=cv.getContext('2d'),wrap=$('#pwrap');
-const RED='#e53935',BLUE='#1e88e5';
-const ISL=[{x:480,y:300,r:56},{x:250,y:140,r:36},{x:710,y:460,r:36},{x:250,y:470,r:26},{x:710,y:130,r:26}];
-let run=false,raf=0,last=0,mode=1,ships=[],balls=[],parts=[],score=[0,0],over=0,msg='',done=false;
-const keys={},tc={l:0,r:0,f:0,u:0};
-const norm=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
-function mk(t,x,a){return{t,x,y:H/2,a,v:60,hp:100,cd:0,aiCd:1,col:t?BLUE:RED,dead:false}}
-function reset(){ships=[mk(0,110,0),mk(1,W-110,Math.PI)];balls=[];parts=[];over=0;msg=''}
-function newMatch(){score=[0,0];done=false;reset()}
-function spawn(x,y,n,c,spd,r,life){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=Math.random()*spd;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:life*(.6+Math.random()*.4),max:life,r:r*(.6+Math.random()*.6),c})}}
+/* ---------- translator: the dictionary is the FARM code itself ("word = word" lines + switch words) ---------- */
+const LB={auto:'Auto-detect',en:'English',farm:'Pirate code'};let DK=null;
+function tokPos(s){const r=[],re=/[a-z0-9\u00c0-\u024f'’]+(?:-[a-z0-9\u00c0-\u024f]+)*/gi;let m;while((m=re.exec(s)))r.push({t:m[0].toLowerCase(),a:m.index,b:m.index+m[0].length});return r}
+const cl=t=>String(t||'').replace(/[\u200b\u00a0]/g,' ').replace(/\s+/g,' ').trim();
+const np=t=>t.replace(/\s*\([^)]*\)/g,'').trim();
+function collect(h,ps){const d=new DOMParser().parseFromString('<body>'+h,'text/html'),L=[];let cur={t:'',s:[]};
+ const flush=()=>{if(cl(cur.t)||cur.s.length)L.push(cur);cur={t:'',s:[]}};
+ const walk=n=>n.childNodes.forEach(c=>{if(c.nodeType==3)cur.t+=c.textContent;else if(c.nodeType==1){
+  if(c.classList.contains('sw')){cur.s.push([c.dataset.a,c.dataset.b]);cur.t+=c.dataset.a}
+  else if(c.tagName=='BR')flush();
+  else{const blk=/^(DIV|P|LI|H\d)$/.test(c.tagName);if(blk)flush();walk(c);if(blk)flush()}}});
+ walk(d.body);flush();
+  let grp='';
+ L.forEach((l,i)=>{if(l.s.length){if(i==0&&L.length>1&&l.s.length==1&&cl(l.t)==cl(l.s[0][0])){grp=cl(l.s[0][1]);return}l.s.forEach(q=>ps.push([q[0],q[1],grp]));return}
+  const t=cl(l.t),k=t.indexOf('=');if(k>0)ps.push([t.slice(0,k),t.slice(k+1),grp]);else if(t)grp=t})}
+function build(){const ps=[];D.cols.forEach(c=>[c.top,c.bot].forEach(h=>collect(h||'',ps)));
+ const F=new Map(),E=new Map(),G=new Map(),GE=new Map(),X={F,E,G,GE,fm:1,em:1,gm:1,gme:1,n:0,defc:''};
+ const put=(m,key,val,k)=>{const t=tokPos(key).map(x=>x.t);if(!t.length||!val)return;const j=t.join(' ');if(!m.has(j))m.set(j,val);X[k]=Math.max(X[k],t.length)};
+ ps.forEach(([f,e,g])=>{f=cl(f);e=cl(e);if(!f||!e)return;X.n++;[f,np(f)].forEach(k=>gput(G,k,e,g,X));{const c=GC(g);if(c=='person'&&(!X.defc||/carrot/i.test(f)))X.defc=np(f).toLowerCase();e.split('/').forEach(a=>gputE(GE,np(a).replace(/\.$/,''),np(f),g,X))}
+  [f,np(f)].forEach(k=>put(F,k,e,'fm'));
+  e.split('/').forEach(a=>[a,np(a)].forEach(k=>put(E,k,f,'em')));put(E,e,f,'em')});
+ return X}
+function conv(text,map,max){const tp=tokPos(text);let out='',pos=0,hit=0;
+ for(let i=0;i<tp.length;){let n=0,val;for(let L=Math.min(max,tp.length-i);L>0;L--){const k=tp.slice(i,i+L).map(x=>x.t).join(' ');if(map.has(k)){n=L;val=map.get(k);break}}
+  if(n){out+=esc(text.slice(pos,tp[i].a))+'<b>'+esc(val)+'</b>';pos=tp[i+n-1].b;i+=n;hit+=n}else i++}
+ return{html:out+esc(text.slice(pos)),hit}}
 
-function ai(s,e){
- const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),rel=norm(ang-s.a);
- let want=d>320?ang:ang-Math.sign(rel||1)*Math.PI/2;
- const px=s.x+Math.cos(s.a)*120,py=s.y+Math.sin(s.a)*120;
- for(const i of ISL)if(Math.hypot(px-i.x,py-i.y)<i.r+45)want=Math.atan2(s.y-i.y,s.x-i.x);
- if(s.x<70||s.x>W-70||s.y<70||s.y>H-70)want=Math.atan2(H/2-s.y,W/2-s.x);
- const diff=norm(want-s.a);
- const side=Math.abs(Math.abs(rel)-Math.PI/2)<.28;
- return{l:diff<-.06,r:diff>.06,u:d>240,s:false,f:d<300&&side&&s.aiCd<=0};
-}
-function inp(s){
- const k=keys;
- if(s.t==0)return{l:k.a||(mode==1&&k.ArrowLeft)||tc.l,r:k.d||(mode==1&&k.ArrowRight)||tc.r,u:k.w||(mode==1&&k.ArrowUp)||tc.u,s:k.s||(mode==1&&k.ArrowDown),f:k[' ']||(mode==1&&k.Enter)||tc.f};
- if(mode==2)return{l:k.ArrowLeft,r:k.ArrowRight,u:k.ArrowUp,s:k.ArrowDown,f:k.Enter};
- return ai(s,ships[0]);
-}
-function fire(s){
- s.cd=1.3;
- for(const side of[-1,1]){const a=s.a+side*Math.PI/2+(Math.random()-.5)*.12,cx=Math.cos(a),cy=Math.sin(a);
-  balls.push({x:s.x+cx*14,y:s.y+cy*14,vx:cx*320+Math.cos(s.a)*s.v,vy:cy*320+Math.sin(s.a)*s.v,life:.8,t:s.t});
-  spawn(s.x+cx*18,s.y+cy*18,6,'#ddd',50,5,.5)}
-}
-function step(dt){
- for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
- parts=parts.filter(p=>p.life>0);
- if(done)return;
- if(over>0){over-=dt;if(over<=0){if(score[0]>=3||score[1]>=3){done=true;msg=(score[0]>=3?'RED':'BLUE')+' TEAM WINS THE SEAS!'}else reset()}}
- for(const s of ships){
-  if(s.dead)continue;
-  const i=over>0?{}:inp(s);
-  s.a+=((i.r?1:0)-(i.l?1:0))*1.7*dt;
-  const target=i.u?125:i.s?25:60;
-  s.v+=(target-s.v)*dt*1.5;
-  s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;
-  s.x=Math.max(22,Math.min(W-22,s.x));s.y=Math.max(22,Math.min(H-22,s.y));
-  for(const n of ISL){const dx=s.x-n.x,dy=s.y-n.y,d=Math.hypot(dx,dy)||1,m=n.r+18;if(d<m){s.x=n.x+dx/d*m;s.y=n.y+dy/d*m;s.v*=.9}}
-  s.cd-=dt;s.aiCd-=dt;
-  if(i.f&&s.cd<=0){fire(s);s.aiCd=.4+Math.random()*1.2}
-  if(Math.random()<dt*14)spawn(s.x-Math.cos(s.a)*24,s.y-Math.sin(s.a)*24,1,'rgba(255,255,255,.7)',6,3,.7);
- }
- const[a,b]=ships;
- if(!a.dead&&!b.dead){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<40){const p=(40-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}}
- for(const o of balls){
-  o.x+=o.vx*dt;o.y+=o.vy*dt;o.life-=dt;
-  for(const s of ships)if(!s.dead&&s.t!=o.t&&Math.hypot(s.x-o.x,s.y-o.y)<22){o.life=0;s.hp-=12;spawn(o.x,o.y,10,'#ffb74d',110,4,.5)}
-  for(const n of ISL)if(Math.hypot(o.x-n.x,o.y-n.y)<n.r){o.life=0;spawn(o.x,o.y,5,'#d7c28a',60,3,.4)}
-  if(o.life<=0&&Math.hypot(o.vx,o.vy)>0)spawn(o.x,o.y,6,'rgba(255,255,255,.8)',60,4,.5)
- }
- balls=balls.filter(o=>o.life>0);
- if(over<=0)for(const s of ships)if(!s.dead&&s.hp<=0){
-  s.dead=true;const w=1-s.t;score[w]++;over=2.2;msg=(w?'BLUE':'RED')+' SHIP SCORES!';
-  spawn(s.x,s.y,40,'#ff7043',200,7,1);spawn(s.x,s.y,30,'#333',120,8,1.2);spawn(s.x,s.y,20,'#8d6e63',150,5,1.2)}
-}
-function ship(s,t){
- g.save();g.translate(s.x,s.y);g.rotate(s.a);
- g.beginPath();g.moveTo(27,0);g.quadraticCurveTo(10,-13,-21,-11);g.lineTo(-21,11);g.quadraticCurveTo(10,13,27,0);g.closePath();
- g.fillStyle='#6d4c2a';g.fill();g.lineWidth=3;g.strokeStyle=s.col;g.stroke();
- g.beginPath();g.moveTo(21,0);g.quadraticCurveTo(8,-8,-16,-7);g.lineTo(-16,7);g.quadraticCurveTo(8,8,21,0);g.closePath();g.fillStyle='#a1783f';g.fill();
- g.fillStyle='#222';for(const y of[-9,9]){g.fillRect(-6,y-1.5,5,3);g.fillRect(6,y-1.5,5,3)}
- g.fillStyle=s.col;g.strokeStyle='#fff';g.lineWidth=1.5;
- g.beginPath();g.rect(-3,-17,7,34);g.fill();g.stroke();
- g.beginPath();g.rect(12,-11,5,22);g.fill();g.stroke();
- g.fillStyle='#3e2a14';g.beginPath();g.arc(0,0,3.5,0,6.283);g.fill();
- g.restore();
-}
-function draw(t){
- const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0e6a8c');gr.addColorStop(1,'#0a3d5c');g.fillStyle=gr;g.fillRect(0,0,W,H);
- g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=2;
- for(let y=20;y<H;y+=44)for(let x=(y/44%2)*30;x<W;x+=60){const o=Math.sin(t/700+x*.05+y)*4;g.beginPath();g.moveTo(x,y+o);g.quadraticCurveTo(x+12,y+o-6,x+24,y+o);g.stroke()}
- for(const n of ISL){
-  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(n.x,n.y,n.r+14,0,6.283);g.fill();
-  g.fillStyle='#e6cf8e';g.beginPath();g.arc(n.x,n.y,n.r+6,0,6.283);g.fill();
-  g.fillStyle='#3f8f3f';g.beginPath();g.arc(n.x,n.y,n.r-4,0,6.283);g.fill();
-  g.fillStyle='#2f7a35';g.beginPath();g.arc(n.x+3,n.y-2,n.r*.55,0,6.283);g.fill();
-  g.fillStyle='#6d4c2a';g.beginPath();g.arc(n.x,n.y,4,0,6.283);g.fill()}
- for(const p of parts){g.globalAlpha=Math.max(0,p.life/p.max);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}
- g.globalAlpha=1;
- for(const s of ships)if(!s.dead)ship(s,t);
- for(const o of balls){g.fillStyle='#111';g.beginPath();g.arc(o.x,o.y,4.5,0,6.283);g.fill();g.fillStyle='#777';g.beginPath();g.arc(o.x-1,o.y-1,1.6,0,6.283);g.fill()}
- for(const s of ships)if(!s.dead){
-  g.fillStyle='#000a';g.fillRect(s.x-22,s.y-34,44,8);
-  g.fillStyle=s.hp>50?'#4caf50':s.hp>25?'#ffc107':'#f44336';g.fillRect(s.x-21,s.y-33,42*Math.max(0,s.hp)/100,6);
-  g.fillStyle='#000a';g.fillRect(s.x-22,s.y-25,44,3);g.fillStyle='#eee';g.fillRect(s.x-22,s.y-25,44*(1-Math.max(0,s.cd)/1.3),3)}
- g.textAlign='center';g.font='bold 26px Consolas,Menlo,monospace';
- g.fillStyle='#fff';g.fillText('-',W/2,36);
- g.textAlign='right';g.fillStyle='#ff6b66';g.fillText('RED  '+score[0],W/2-18,36);
- g.textAlign='left';g.fillStyle='#64b5ff';g.fillText(score[1]+'  BLUE',W/2+18,36);
- g.font='12px Consolas,Menlo,monospace';g.fillStyle='#fff9';g.textAlign='center';g.fillText('first to 3 wins',W/2,54);
- if(msg){g.fillStyle='#0009';g.fillRect(0,H/2-50,W,100);g.font='bold 40px Consolas,Menlo,monospace';g.fillStyle=msg.startsWith('RED')?'#ff6b66':'#64b5ff';g.fillText(msg,W/2,H/2+8);
-  if(done){g.font='16px Consolas,Menlo,monospace';g.fillStyle='#fff';g.fillText('Press Space or tap to play again',W/2,H/2+36)}}
-}
-function loop(ts){if(!run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;step(dt);draw(ts);raf=requestAnimationFrame(loop)}
-function resize(){const r=wrap.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H);if(s>0){cv.style.width=W*s+'px';cv.style.height=H*s+'px'}}
-function help(){$('#phelp').textContent=mode==1?'Sail: WASD or arrows · Fire broadside: Space or Enter · Red ship vs Blue AI':'Red: WASD + Space · Blue: arrows + Enter'}
-function setMode(m){mode=m;$$('.pm').forEach(b=>b.classList.toggle('on',+b.dataset.m==m));help();newMatch()}
-function start(){run=true;setMode(mode);resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function stop(){run=false;cancelAnimationFrame(raf);for(const k in keys)keys[k]=false;for(const k in tc)tc[k]=0}
-addEventListener('resize',()=>{if(run)resize()});
-addEventListener('keydown',e=>{if(!run)return;const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=true;
- if(done&&(k==' '||k=='Enter'))newMatch();
- if(k==' '||k.startsWith('Arrow'))e.preventDefault()});
-addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-cv.addEventListener('pointerdown',()=>{if(done)newMatch()});
-$$('.pm').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
-$$('#ptouch button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();tc[k]=1;if(done)newMatch()};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{tc[k]=0}))});
-return{start,stop};
-})();
-</script></body></html>
+/* ---------- code decoder: farm sentence -> coded English sentence ---------- */
+const GC=g=>{g=String(g||'').toLowerCase();return/name/.test(g)?'person':/location/.test(g)?'place':/doing/.test(g)?'action':/to you|quantity/.test(g)?'qty':/vibe/.test(g)?'vibe':/know/.test(g)?'know':'other'};
+const stm=w=>{w=w.toLowerCase().replace(/['\u2019]s$/,'');if(/^\d+$/.test(w))return w;if(w.length>5&&/ies$/.test(w))return w.slice(0,-3)+'y';if(w.length>5&&/ing$/.test(w))return w.slice(0,-3);if(w.length>4&&/ed$/.test(w))return w.slice(0,-2);if(w.length>5&&/(sh|ch|x|s)es$/.test(w))return w.slice(0,-2);if(w.length>3&&/s$/.test(w)&&!/ss$/.test(w))return w.slice(0,-1);return w};
+function gput(G,key,val,g,X){const raw=tokPos(key).map(x=>x.t);if(!raw.length)return;const k=raw.map(stm).join(' '),r=raw.join(' '),a=G.get(k)||[];if(!a.some(z=>z.raw==r))a.push({raw:r,out:val,g:GC(g)});G.set(k,a);X.gm=Math.max(X.gm,raw.length)}
+const FILL=new Set('i me we us the a an to in at on of with and then used use using that was were did had has have is are it its into for by far near out over from my our'.split(' '));
+const IRR={tell:'told',see:'saw',saw:'saw',go:'went',say:'said',give:'gave',get:'got',make:'made'};
+function vb(out,raw){const w=out.replace(/\.$/,'').toLowerCase().split(' ');let h=w[0];const rest=w.slice(1);if(h.length>4&&/ing$/.test(h))h=h.slice(0,-3);
+ const r=raw.split(' ').pop(),ing=/ing$/.test(r),past=!ing;
+ if(past)h=IRR[h]||(/e$/.test(h)?h+'d':h+'ed');else if(ing)h=/e$/.test(h)?h.slice(0,-1)+'ing':h+'ing';
+ return [h].concat(rest).join(' ')}
+function farmTo(text){const tp=tokPos(text),G=DK.G,P=[],miss=[];let hit=0;
+ for(let i=0;i<tp.length;){let n=0,ent=null;
+  for(let L=Math.min(DK.gm,tp.length-i);L>1;L--){const e=G.get(tp.slice(i,i+L).map(x=>stm(x.t)).join(' '));if(e){n=L;ent=e;break}}
+  if(!n&&i+1<tp.length){const e=G.get(stm(tp[i].t+tp[i+1].t));if(e){n=2;ent=e}}
+  if(!n){const e=G.get(stm(tp[i].t));if(e){n=1;ent=e}}
+  if(n){const raw=tp.slice(i,i+n).map(x=>x.t).join(' '),e=ent.find(z=>z.raw==raw)||ent[0];P.push({g:e.g,out:e.out,raw});hit+=n;i+=n}
+  else{if(!FILL.has(tp[i].t)){const w=text.slice(tp[i].a,tp[i].b);P.push({g:'raw',out:w});miss.push(w)}i++}}
+ for(let k=0;k<P.length;k++)if(P[k].g=='qty'){const t=P[k+1]&&P[k+1].g=='person'?P[k+1]:P[k-1]&&P[k-1].g=='person'?P[k-1]:null;if(t&&!t.rel){t.rel=P[k].out.toLowerCase();P.splice(k,1);k--}}
+  const seg=P.map((p,k)=>{let t;
+  if(p.g=='person'){t=p.out;if(p.rel)t+=', which is your '+p.rel+(k<P.length-1?',':'')}
+  else if(p.g=='action')t=vb(p.out,p.raw);
+  else if(p.g=='place')t='at '+p.out;
+  else if(p.g=='vibe')t='with a '+p.out+' vibe';
+  else t=p.out;
+  return{t,m:p.g!='raw',g:p.g}});
+ if(seg.length)seg[0].t=seg[0].t.charAt(0).toUpperCase()+seg[0].t.slice(1);
+ const end=((/[.!?]\s*$/.exec(text)||['.'])[0]).trim();
+ return{html:seg.map(x=>x.m?'<b class="c-'+x.g+'">'+esc(x.t)+'</b>':'<span class=um>'+esc(x.t)+'</span>').join(' ')+esc(end),hit,miss}}
+
+/* ---------- English -> farm: find the keywords, then rebuild the sentence ---------- */
+const IRRB={told:'tell',went:'go',said:'say',gave:'give',got:'get',made:'make',sold:'sell'};
+const stmE=w=>IRRB[w.toLowerCase()]||stm(w);
+function gputE(GE,alt,farm,g,X){const L=alt.toLowerCase(),al=[alt];if(/^they know /.test(L))al.push(alt.slice(5));if(L=='telling them something')al.push('tell her something','tell him something','tell a secret','tell her a secret','tell him a secret','tell them a secret');if(L=='my house')al.push('his house');if(L=='their house')al.push('her house');al.forEach(a=>gputE1(GE,a,farm,g,X))}
+function gputE1(GE,alt,farm,g,X){const raw=tokPos(alt).map(x=>x.t);if(!raw.length)return;const k=raw.map(stmE).join(' '),a=GE.get(k)||[];
+ a.push({raw:raw.join(' '),out:np(farm).toLowerCase(),g:GC(g),single:tokPos(np(farm)).length==1});GE.set(k,a);X.gme=Math.max(X.gme,raw.length)}
+function lk(M,tp,i,L){const k=tp.slice(i,i+L).map(x=>stmE(x.t));let e=M.get(k.join(' '));if(!e){k[k.length-1]+='e';e=M.get(k.join(' '))}return e}
+const INTRO=new Set('it i this that was were is felt feel feels sounded sounds seemed got very really so pretty quite too a an the just kinda music song vibe mood'.split(' ')),PASTW=new Set('was were felt sounded seemed got'.split(' ')),GAP=new Set('my is are who which that s own'.split(' '));
+function vf(out,raw){let h=out;if(h.length>5&&/ing$/.test(h))h=h.slice(0,-3);const r=raw.split(' ')[0];
+ if(r.length>5&&/ing$/.test(r))return h+'ing';
+ if(/ed$/.test(r)||IRRB[r])return /e$/.test(h)?h+'d':h+'ed';
+ if(/s$/.test(r)&&!/ss$/.test(r))return h+'s';return h}
+function toFarm(text){const tp=tokPos(text),M=DK.GE,P=[];let hit=0,prev=0;
+ for(let i=0;i<tp.length;){let n=0,ent=null;
+  for(let L=Math.min(DK.gme,tp.length-i);L>=1;L--){const e=lk(M,tp,i,L);if(e){n=L;ent=e;break}}
+  const pre=text.slice(prev,tp[i].a);
+  if(n){const e=ent[0],b=tp[i+n-1].b;P.push({g:e.g,out:e.out,single:e.single,raw:tp.slice(i,i+n).map(x=>x.t).join(' '),pre,text:e.out});hit+=n;prev=b;i+=n}
+  else{P.push({g:'raw',raw:tp[i].t,text:text.slice(tp[i].a,tp[i].b),pre});prev=tp[i].b;i++}}
+ const tail=text.slice(prev);
+ /* a feeling becomes the music you were listening to */
+ for(let k=0;k<P.length;k++)if(P[k].g=='vibe'){let j=k,past=false;while(j>0&&P[j-1].g=='raw'&&INTRO.has(P[j-1].raw)){j--;if(PASTW.has(P[j].raw))past=true}
+  const v=P[k],pre=P[j].pre;v.out2=v.out+(v.single?' music':'');v.text=j>0&&j<k?'while we listened to '+v.out2:(j<k?(past?'I was ':"I'm "):'')+'listening to '+v.out2;v.pre=pre;P.splice(j,k-j);k=j}
+ /* a relationship word (sheep, chicken, swan...) becomes a number of vegetables */
+ for(let k=0;k<P.length;k++)if(P[k].g=='qty'){let j=k-1;while(j>=0&&P[j].g=='raw'&&GAP.has(P[j].raw))j--;
+  if(j>=0&&P[j].g=='person'){P[j].out=P[k].out+' '+P[j].out;P[j].text=P[j].out;P.splice(j+1,k-j);k=j;continue}
+  if(P[k+1]&&P[k+1].g=='person'){const q=P[k+1];q.out=P[k].out+' '+q.out;q.text=q.out;q.pre=P[k].pre;P.splice(k,1);k--;continue}
+  P[k].g='person';P[k].out=P[k].text=P[k].out+' '+(DK.defc||'carrots')}
+ P.forEach((p,k)=>{if(p.g=='action'){const r0=p.raw.split(' ')[0];p.text=P.slice(0,k).some(x=>x.g=='raw'&&/^(i|we)$/.test(x.raw))?((/ed$/.test(r0)||IRRB[r0]?'used':'use')+' the loader to '+vf(p.out,'x')):vf(p.out,p.raw)}
+  else if(p.g=='know')p.text='have '+p.out;
+  else if(p.g=='place'){const q=P[k-1];let t=p.out;if(q&&q.g=='raw'){if(/^(the|a|an)$/.test(q.raw))q.text='the';else if(q.raw=='at')q.text='in the';else t='the '+t}else t='the '+t;p.text=t}});
+ if(P.length&&/^\s*[A-Z]/.test(text)){const f=P.find(p=>p.text);f.text=f.text.charAt(0).toUpperCase()+f.text.slice(1)}
+ return{html:P.map(p=>esc(p.pre)+(p.g=='raw'?esc(p.text):'<b class="c-'+p.g+'">'+esc(p.text)+'</b>')).join('')+esc(tail),hit,kinds:new Set(P.map(p=>p.g)),vibe:(P.find(p=>p.g=='vibe')||{}).out2}}
+
+function toFarmAll(text){const ss=text.match(/[^.!?]+[.!?]*\s*/g)||[text],out=[];let hit=0;
+ ss.forEach(x=>{const r=toFarm(x);hit+=r.hit;const only=r.vibe&&[...r.kinds].every(k=>k=='vibe'||k=='raw');
+  if(only&&out.length){const l=out[out.length-1],p=l.replace(/([.!?]*\s*)$/,'');out[out.length-1]=p+' while we listened to <b class="c-vibe">'+esc(r.vibe)+'</b>'+l.slice(p.length);return}
+  out.push(r.html)});
+ return{html:out.join(''),hit}}
+function colorSrc(text,dir){const tp=tokPos(text),fm=dir=='farm',M=fm?DK.G:DK.GE,mx=fm?DK.gm:DK.gme;let o='',prev=0;
+ for(let i=0;i<tp.length;){let n=0,g='';
+  for(let L=Math.min(mx,tp.length-i);L>=1;L--){const e=fm?M.get(tp.slice(i,i+L).map(x=>stm(x.t)).join(' ')):lk(M,tp,i,L);if(e){n=L;g=e[0].g;break}}
+  if(!n&&fm&&i+1<tp.length){const e=M.get(stm(tp[i].t+tp[i+1].t));if(e){n=2;g=e[0].g}}
+  const a=tp[i].a,b=tp[i+(n||1)-1].b,w=esc(text.slice(a,b));o+=esc(text.slice(prev,a))+(n?'<b class="c-'+g+'">'+w+'</b>':w);prev=b;i+=n||1}
+ return o+esc(text.slice(prev))}
+function trUpdate(){const txt=$('#tin').value,f=$('#tf').value;let t=$('#tt').value;const o=$('#tout'),st=$('#tst');$('#tsrc').innerHTML='';
+ if(!DK.n){o.textContent='';st.textContent='No "word = word" lines or switch words in the PIRATES code yet. Add some in edit mode.';return}
+ if(!txt.trim()){o.textContent='';st.textContent='';return}
+ let src=f;if(f=='auto'){const a=farmTo(txt).hit,b=toFarm(txt).hit;src=a==0&&b==0?null:(b>a?'en':'farm')}
+ if(!src){o.innerHTML=esc(txt);st.textContent="Couldn't tell the language: none of these words are in the code.";return}
+ if(f=='auto'&&src==t)t=src=='en'?'farm':'en';
+ if(src==t){o.innerHTML=esc(txt);st.textContent='Same language, nothing to translate.';return}
+ const r=src=='farm'?farmTo(txt):toFarmAll(txt);$('#tsrc').innerHTML=colorSrc(txt,src);
+ o.innerHTML=r.html;st.textContent=(f=='auto'?'Detected '+LB[src]:LB[src])+' → '+LB[t]+' · '+r.hit+' of '+tokPos(txt).length+' words matched'+(r.miss&&r.miss.length?' \u00b7 not in the code: '+r.miss.join(', '):'')}
+$('#tr').onclick=()=>{DK=build();$('#trg').classList.add('h');$('#trb').classList.remove('h');$('#trp').classList.remove('h');trUpdate();$('#tin').focus()};
+$('#trx').onclick=()=>$('#trp').classList.add('h');
+$('#tin').oninput=()=>{};$('#tf').onchange=()=>{};$('#tgo').onclick=trUpdate;$('#tt').onchange=()=>{};
+$('#tsw').onclick=()=>{const f=$('#tf').value,t=$('#tt').value;$('#tf').value=t;$('#tt').value=f=='auto'?(t=='en'?'farm':'en'):f;trUpdate()};
+$('#tcp').onclick=()=>{try{navigator.clipboard.writeText($('#tout').textContent)}catch(_){}};
+</script>
+</body>
+</html>
